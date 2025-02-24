@@ -14,22 +14,13 @@ def deltaR2( rapidity1, phi1, rapidity2, phi2 ):
 def deltaR( rapidity1, phi1, rapidity2, phi2 ):
     return np.sqrt(deltaR2(rapidity1, phi1, rapidity2, phi2))
 
-def plotEffeciency(data, bins):
-    flattened_pt = ak.flatten(data["jet_pt"])
-    flattened_passed = ak.flatten(data["passed"])
+def calculate_efficiency(numerator, denominator):
+    efficiency = np.divide(numerator, denominator, out=np.zeros_like(numerator, dtype=float), where=denominator != 0)
+    efficiency_error = np.sqrt(efficiency * (1 - efficiency) / denominator)
+    return efficiency, efficiency_error
 
-    hist, bin_edges = np.histogram(flattened_pt, bins=bins)
+def get_matched_pt(llp_data, jet_data, minDeltaR = 0.2):
+    dR = deltaR(llp_data["llp_eta"], llp_data["llp_phi"], jet_data["jet_eta"][:, None], jet_data["jet_phi"][:, None])
+    smallest_dR = ak.min(dR, axis=-1)
 
-    passed_hist, _ = np.histogram(flattened_pt[flattened_passed == 1], bins=bins)
-
-    efficiency = passed_hist / hist
-
-    bin_centers = (bin_edges[:-1] + bin_edges[1:]) / 2
-
-    plt.step(bin_centers, efficiency)
-
-    plt.xlabel(r"$p_T$ [GeV]", fontsize=14)
-    plt.ylabel("Efficiency", fontsize=14)
-    plt.title("Trigger Efficiency vs. Jet $p_T$", fontsize=16)
-    plt.grid(True)
-    plt.show()
+    return ak.to_numpy(ak.flatten(llp_data[smallest_dR < minDeltaR]["llp_pt"]))
