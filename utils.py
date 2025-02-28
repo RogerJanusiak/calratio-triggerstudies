@@ -19,8 +19,8 @@ def calculate_efficiency(numerator, denominator):
     efficiency_error = np.sqrt(efficiency * (1 - efficiency) / denominator)
     return efficiency, efficiency_error
 
-def get_matched_pt(llp_data, jet_data, minDeltaR = 0.2):
+def get_matched_data(llp_data, jet_data, x_axis = "llp_pt", minDeltaR = 0.2):
     dR = deltaR(llp_data["llp_eta"], llp_data["llp_phi"], jet_data["jet_eta"][:, None], jet_data["jet_phi"][:, None])
     smallest_dR = ak.min(dR, axis=-1)
 
-    return ak.to_numpy(ak.flatten(llp_data[smallest_dR < minDeltaR]["llp_pt"]))
+    return ak.to_numpy(ak.flatten(llp_data[smallest_dR < minDeltaR][x_axis]))
