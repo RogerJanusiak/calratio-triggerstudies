@@ -24,3 +24,7 @@ def get_matched_data(llp_data, jet_data, x_axis = "llp_pt", minDeltaR = 0.2):
     smallest_dR = ak.min(dR, axis=-1)
 
     return ak.to_numpy(ak.flatten(llp_data[smallest_dR < minDeltaR][x_axis]))
+
+def get_smalled_dr(llp_data, jet_data):
+    dR = deltaR(llp_data["llp_eta"], llp_data["llp_phi"], jet_data["jet_eta"][:, None], jet_data["jet_phi"][:, None])
+    return ak.min(dR, axis=-1)
