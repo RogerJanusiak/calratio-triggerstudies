@@ -38,3 +38,21 @@ def print_data(data, num_events=0):
         print(f"\nEvent {i}:")
         for key in event.fields:
             print(f"  {key}: {event[key]}")
+
+colors = {
+    "l1": "#0072B2",
+    "l1_secondary": "#003C66",
+    "l1_tertiary": "#CCE5F6",      # very light blue
+
+    "gev": "#E69F00",
+    "gev_secondary": "#FFB733",
+    "gev_tertiary": "#FFE8B2",     # light pastel orange
+
+    "calratio": "#D55E00",
+    "calratio_secondary": "#A44700",
+    "calratio_tertiary": "#F4C9A0", # light warm orange
+
+    "track": "#56B4E9",
+    "track_secondary": "#9AD0F3",
+    "track_tertiary": "#D9EEFB"    # very pale blue
+}
