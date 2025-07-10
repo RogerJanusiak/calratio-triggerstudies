@@ -28,3 +28,13 @@ def get_matched_data(llp_data, jet_data, x_axis = "llp_pt", minDeltaR = 0.2):
 def get_smalled_dr(llp_data, jet_data):
     dR = deltaR(llp_data["llp_eta"], llp_data["llp_phi"], jet_data["jet_eta"][:, None], jet_data["jet_phi"][:, None])
     return ak.min(dR, axis=-1)
+
+def print_data(data, num_events=0):
+    if num_events > 0:
+        data = data[:num_events]  # take the first num_events
+    for i, event in enumerate(data):
+        if event is None:
+            continue  # skip masked-out or missing events
+        print(f"\nEvent {i}:")
+        for key in event.fields:
+            print(f"  {key}: {event[key]}")
