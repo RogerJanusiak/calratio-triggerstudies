@@ -12,8 +12,6 @@ export ATLAS_LOCAL_ROOT_BASE=/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase
 export ALRB_localConfigDir=$HOME/localConfig
 source ${ATLAS_LOCAL_ROOT_BASE}/user/atlasLocalSetup.sh
 
-rm -rf build/
-
 cat << EOF > package_filters.txt
 + Trigger/TriggerCommon/TriggerMenuMT
 + Trigger/TrigHypothesis/TrigHLTJetHypo
@@ -24,7 +22,7 @@ mkdir build
 mkdir run
 
 git clone https://gitlab.cern.ch/rjanusia/athena.git
-cd athena-trigger
+cd athena
 git checkout trigger_additions_"$trigger_parts"
 asetup Athena,24.0,latest
 
