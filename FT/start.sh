@@ -13,7 +13,7 @@ cd src;
 
 git clone --recursive https://oauth2:REDACTED@gitlab.cern.ch/tovsiann/FactoryTools.git
 
-cd factory-tools-trigger/
+cd FactoryTools/
 git checkout trigger_emulation_condor
 git submodule update
 source FactoryTools/util/dependencyHacks.sh
