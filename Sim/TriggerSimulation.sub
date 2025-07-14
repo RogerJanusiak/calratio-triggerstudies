@@ -1,0 +1,23 @@
+Universe = vanilla
+
+arguments = $(trigger_parts) $(trigger_chain)
+
+Output = /data/rjanusia/CalRatio/$(trigger_parts)/$(trigger_chain)/Sim/Sim.$(trigger_parts).$(trigger_chain).$(Cluster).$(Process).out
+Error = /data/rjanusia/CalRatio/$(trigger_parts)/$(trigger_chain)/Sim/Sim.$(trigger_parts).$(trigger_chain).$(Cluster).$(Process).err
+Log = /data/rjanusia/CalRatio/$(trigger_parts)/$(trigger_chain)/Sim/Sim.$(trigger_parts).$(trigger_chain).log
+
+Executable = start.sh
+
+request_memory = 64GB
+request_cpus = 12
+
+queue trigger_parts, trigger_chain from (
+  L1_GeV_CalRatio_Track HLT_j30_CLEANllp_momemfrac006_calratio_L1jJ160 
+  L1_GeV_CalRatio_Track HLT_j30_momemfrac006_calratio_L1jJ160
+  L1_GeV_CalRatio HLT_j30_CLEANllp_momemfrac006_calratio_L1jJ160 
+  L1_GeV_CalRatio HLT_j30_momemfrac006_calratio_L1jJ160
+  L1_GeV_CalRatio_Track HLT_j30_CLEANllp_L1jJ160 
+  L1_GeV_CalRatio_Track HLT_j30_L1jJ160
+  L1_GeV_CalRatio_Track HLT_j0_CLEANllp_L1jJ160 
+  L1_GeV_CalRatio_Track HLT_j0_L1jJ160
+)
