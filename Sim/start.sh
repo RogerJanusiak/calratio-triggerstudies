@@ -34,6 +34,6 @@ cd ../run
 source ../build/x86_64-el9-gcc13-opt/setup.sh
 
 TRIGGER="${trigger_chain}" athena.py --preloadlib=$ATLASMKLLIBDIR_PRELOAD/libintlc.so.5:$ATLASMKLLIBDIR_PRELOAD/libimf.so --CA \
-/home/rjanusia/WorkingDirectory/CalRatio/Simulation/Sim/runargs.RDOtoRDOTrigger.py
+/home/rjanusia/WorkingDirectory/CalRatio/CondorWorkflow/Sim/runargs.RDOtoRDOTrigger.py
 
 cp tmp.RDO_TRIG /data/rjanusia/CalRatio/${trigger_parts}/${trigger_chain}/Sim/tmp.RDO_TRIG_"$trigger_parts"
