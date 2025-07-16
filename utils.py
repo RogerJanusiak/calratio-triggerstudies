@@ -39,6 +39,24 @@ def print_data(data, num_events=0):
         for key in event.fields:
             print(f"  {key}: {event[key]}")
 
+def make_placeholder(array, default_value=-1):
+    fields = array[0].fields
+    placeholder_record = {}
+
+    for f in fields:
+        val = array[0][f]
+        if isinstance(val, (int, float, np.integer, np.floating)):
+            placeholder_record[f] = default_value
+        elif isinstance(val, str):
+            placeholder_record[f] = ""
+        elif isinstance(val, (list, ak.Array)):
+            placeholder_record[f] = []
+        else:
+            placeholder_record[f] = None
+
+    placeholder = ak.Array([placeholder_record])
+    return placeholder
+
 colors = {
     "l1": "#0072B2",
     "l1_secondary": "#003C66",
