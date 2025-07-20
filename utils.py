@@ -20,7 +20,7 @@ def calculate_efficiency(numerator, denominator):
     return efficiency, efficiency_error
 
 def get_matched_data(llp_data, jet_data, x_axis = "llp_pt", minDeltaR = 0.2):
-    dR = deltaR(llp_data["llp_eta"], llp_data["llp_phi"], jet_data["jet_eta"][:, None], jet_data["jet_phi"][:, None])
+    dR = deltaR(llp_data["llp_eta"], llp_data["llp_phi"], jet_data["HLT_jet_eta"][:, None], jet_data["HLT_jet_phi"][:, None])
     smallest_dR = ak.min(dR, axis=-1)
 
     return ak.to_numpy(ak.flatten(llp_data[smallest_dR < minDeltaR][x_axis]))
