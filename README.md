@@ -27,6 +27,10 @@ More detail on how to run the steps of this process will be added to this ReadMe
 
 This folder and files are used to probe and understand the data that we are using. This includes the RDO, AOD and DOAD. 
 
+### Design Studies
+
+Sometimes there are parts of the emulation/simulation that I need to make sure that the code is working correctly before I put it into the emulation. This folder is a place for me to store these studies.
+
 ### Test Data Studies
 
 The folder and files are used in order to test the scripts that are created in this repo. These files have fake hand created data that test the edge cases of what the scripts are trying to accomplish. If you belive that there is an error in any script checking these files is a good way to start an investigation into these errors.
