@@ -60,17 +60,18 @@ def make_placeholder(array, default_value=-1):
 colors = {
     "l1": "#0072B2",
     "l1_secondary": "#003C66",
-    "l1_tertiary": "#CCE5F6",      # very light blue
+    "l1_tertiary": "#A5D0ED",      # slightly darker light blue
 
     "gev": "#E69F00",
     "gev_secondary": "#FFB733",
-    "gev_tertiary": "#FFE8B2",     # light pastel orange
+    "gev_tertiary": "#FFD68A",     # slightly darker pastel orange
 
     "calratio": "#D55E00",
     "calratio_secondary": "#A44700",
-    "calratio_tertiary": "#F4C9A0", # light warm orange
+    "calratio_tertiary": "#EAB07E", # slightly darker warm orange
 
     "track": "#56B4E9",
     "track_secondary": "#9AD0F3",
-    "track_tertiary": "#D9EEFB"    # very pale blue
+    "track_tertiary": "#BDE3F7"    # slightly darker pale blue
 }
+
