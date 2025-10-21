@@ -75,3 +75,57 @@ colors = {
     "track_tertiary": "#BDE3F7"    # slightly darker pale blue
 }
 
+from func_adl import ObjectStream
+from func_adl_servicex_xaodr25 import FuncADLQueryPHYS
+
+import servicex_local as sx_local
+
+from servicex import deliver, Sample, ServiceXSpec
+from servicex_analysis_utils import to_awk
+
+def build_sx_spec(query, ds_name: str, run_locally: bool = False):
+    """Build a ServiceX spec from the given query and dataset."""
+
+    dataset, use_local = sx_local.find_dataset(ds_name, prefer_local=run_locally)
+
+    if run_locally is not use_local:
+        raise ValueError(f"Unable to run dataset {ds_name} locally.")
+
+    if use_local:
+        codegen_name, adaptor = sx_local.install_sx_local("docker://sslhep/servicex_func_adl_xaod_transformer:25.2.41", sx_local.Platform.singularity)
+        backend_name = "local"
+    else:
+        backend_name = "servicex"
+        codegen_name = "atlasr25"
+        adaptor = ""
+
+    # Build the ServiceX spec
+    spec = ServiceXSpec(
+        Sample=[
+            Sample(
+                Name="MySample",
+                Dataset=dataset,
+                Query=query,
+                Codegen=codegen_name,
+            ),
+        ],
+    )
+
+    return spec, backend_name, adaptor
+
+def get_data(ds_name: str, query: ObjectStream, ignore_cache = False, run_locally = False,):
+    """Run a query against a dataset, either locally or remotely."""
+
+    spec, backend_name, adaptor = build_sx_spec(query, ds_name, run_locally)
+    if run_locally:
+        sx_result = sx_local.deliver(
+            spec, adaptor=adaptor, ignore_local_cache=ignore_cache
+        )
+    else:
+        sx_result = deliver(
+            spec, servicex_name=backend_name, ignore_local_cache=ignore_cache
+        )
+
+    result_list = to_awk(sx_result)["MySample"]
+
+    return result_list
