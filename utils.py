@@ -129,3 +129,40 @@ def get_data(ds_name: str, query: ObjectStream, ignore_cache = False, run_locall
     result_list = to_awk(sx_result)["MySample"]
 
     return result_list
+
+def sort_data_by_event(array: ak.Array) -> ak.Array:
+    track_en = ak.to_numpy(array.track_en)
+    track_rn = ak.to_numpy(array.track_rn)
+
+    order = np.lexsort((track_en, track_rn))
+    sorted_array = array[order]
+
+    keys = np.stack((ak.to_numpy(sorted_array.track_rn),
+                     ak.to_numpy(sorted_array.track_en)), axis=1)
+    
+    _, idx, counts = np.unique(keys, axis=0, return_index=True, return_counts=True)
+
+    grouped = ak.unflatten(sorted_array, counts)
+
+    collapsed = ak.zip({
+        "track_pt": grouped.track_pt,
+        "track_eta": grouped.track_eta,
+        "track_phi": grouped.track_phi,
+        "track_en": grouped.track_en,
+        "track_rn": grouped.track_rn,
+    })
+
+    unzipped = ak.unzip(collapsed)
+
+    return ak.Array([
+        {
+            "track_pt": pt,
+            "track_eta": eta,
+            "track_phi": phi,
+            "track_event": en,
+            "track_run": rn,
+        }
+        for pt, eta, phi, en, rn in zip(
+            unzipped[0], unzipped[1], unzipped[2], unzipped[3], unzipped[4]
+        )
+    ])
