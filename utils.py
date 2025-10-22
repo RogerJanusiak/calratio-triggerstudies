@@ -130,37 +130,58 @@ def get_data(ds_name: str, query: ObjectStream, ignore_cache = False, run_locall
 
     return result_list
 
-def sort_data_by_event(array: ak.Array) -> ak.Array:
-    track_en = ak.to_numpy(array.track_en)
-    track_rn = ak.to_numpy(array.track_rn)
+def sort_data_by_event(array: ak.Array, prefix: str = "track") -> ak.Array:
+    """
+    Sort and group Awkward Array objects (tracks or jets) by event/run.
 
-    order = np.lexsort((track_en, track_rn))
+    Parameters
+    ----------
+    array : ak.Array
+        Input Awkward Array containing event data.
+    prefix : str, optional
+        Field name prefix (e.g., "track" or "jet").
+    
+    Returns
+    -------
+    ak.Array
+        Grouped and sorted Awkward Array by event/run.
+    """
+
+    en_field = f"{prefix}_en"
+    rn_field = f"{prefix}_rn"
+    pt_field = f"{prefix}_pt"
+    eta_field = f"{prefix}_eta"
+    phi_field = f"{prefix}_phi"
+
+    en = ak.to_numpy(array[en_field])
+    rn = ak.to_numpy(array[rn_field])
+
+    order = np.lexsort((en, rn))
     sorted_array = array[order]
 
-    keys = np.stack((ak.to_numpy(sorted_array.track_rn),
-                     ak.to_numpy(sorted_array.track_en)), axis=1)
-    
-    _, idx, counts = np.unique(keys, axis=0, return_index=True, return_counts=True)
+    keys = np.stack((ak.to_numpy(sorted_array[rn_field]),
+                     ak.to_numpy(sorted_array[en_field])), axis=1)
+    _, _, counts = np.unique(keys, axis=0, return_index=True, return_counts=True)
 
     grouped = ak.unflatten(sorted_array, counts)
 
     collapsed = ak.zip({
-        "track_pt": grouped.track_pt,
-        "track_eta": grouped.track_eta,
-        "track_phi": grouped.track_phi,
-        "track_en": grouped.track_en,
-        "track_rn": grouped.track_rn,
+        pt_field: grouped[pt_field],
+        eta_field: grouped[eta_field],
+        phi_field: grouped[phi_field],
+        en_field: grouped[en_field],
+        rn_field: grouped[rn_field],
     })
 
     unzipped = ak.unzip(collapsed)
 
     return ak.Array([
         {
-            "track_pt": pt,
-            "track_eta": eta,
-            "track_phi": phi,
-            "track_event": en,
-            "track_run": rn,
+            pt_field: pt,
+            eta_field: eta,
+            phi_field: phi,
+            en_field: en,
+            rn_field: rn,
         }
         for pt, eta, phi, en, rn in zip(
             unzipped[0], unzipped[1], unzipped[2], unzipped[3], unzipped[4]
