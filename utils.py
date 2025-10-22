@@ -187,3 +187,26 @@ def sort_data_by_event(array: ak.Array, prefix: str = "track") -> ak.Array:
             unzipped[0], unzipped[1], unzipped[2], unzipped[3], unzipped[4]
         )
     ])
+
+def filter_and_sort_by_event(llp_raw_data, actual_events):
+    event_keys = np.stack([
+        ak.to_numpy(llp_raw_data.runNumber),
+        ak.to_numpy(llp_raw_data.eventNumber)
+    ], axis=1)
+    ref_keys = np.stack([
+        ak.to_numpy(actual_events.runNumber),
+        ak.to_numpy(actual_events.eventNumber)
+    ], axis=1)
+
+    ref_tuples = set(map(tuple, ref_keys))
+    event_tuples = [tuple(k) for k in event_keys]
+    mask = np.array([k in ref_tuples for k in event_tuples])
+
+    filtered = llp_raw_data[mask]
+
+    order = np.lexsort((
+        ak.to_numpy(filtered.eventNumber),
+        ak.to_numpy(filtered.runNumber)
+    ))
+    return filtered[order]
+
