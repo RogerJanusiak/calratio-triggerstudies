@@ -20,7 +20,7 @@ def calculate_efficiency(numerator, denominator):
     return efficiency, efficiency_error
 
 def get_matched_data(llp_data, jet_data, x_axis = "llp_pt", minDeltaR = 0.2):
-    dR = deltaR(llp_data["llp_eta"], llp_data["llp_phi"], jet_data["HLT_jet_eta"][:, None], jet_data["HLT_jet_phi"][:, None])
+    dR = deltaR(llp_data["llp_eta"], llp_data["llp_phi"], jet_data["jet_eta"][:, None], jet_data["jet_phi"][:, None])
     smallest_dR = ak.min(dR, axis=-1)
 
     return ak.to_numpy(ak.flatten(llp_data[smallest_dR < minDeltaR][x_axis]))
@@ -130,28 +130,15 @@ def get_data(ds_name: str, query: ObjectStream, ignore_cache = False, run_locall
 
     return result_list
 
+import awkward as ak
+import numpy as np
+
 def sort_data_by_event(array: ak.Array, prefix: str = "track") -> ak.Array:
-    """
-    Sort and group Awkward Array objects (tracks or jets) by event/run.
-
-    Parameters
-    ----------
-    array : ak.Array
-        Input Awkward Array containing event data.
-    prefix : str, optional
-        Field name prefix (e.g., "track" or "jet").
-    
-    Returns
-    -------
-    ak.Array
-        Grouped and sorted Awkward Array by event/run.
-    """
-
     en_field = f"{prefix}_en"
     rn_field = f"{prefix}_rn"
-    pt_field = f"{prefix}_pt"
-    eta_field = f"{prefix}_eta"
-    phi_field = f"{prefix}_phi"
+
+    if en_field not in array.fields or rn_field not in array.fields:
+        raise ValueError(f"Array must contain fields '{en_field}' and '{rn_field}'")
 
     en = ak.to_numpy(array[en_field])
     rn = ak.to_numpy(array[rn_field])
@@ -165,28 +152,22 @@ def sort_data_by_event(array: ak.Array, prefix: str = "track") -> ak.Array:
 
     grouped = ak.unflatten(sorted_array, counts)
 
-    collapsed = ak.zip({
-        pt_field: grouped[pt_field],
-        eta_field: grouped[eta_field],
-        phi_field: grouped[phi_field],
-        en_field: grouped[en_field],
-        rn_field: grouped[rn_field],
-    })
+    collapsed_dict = {
+        field: grouped[field] for field in grouped.fields if field.startswith(prefix)
+    }
 
+    collapsed = ak.zip(collapsed_dict)
     unzipped = ak.unzip(collapsed)
 
-    return ak.Array([
-        {
-            pt_field: pt,
-            eta_field: eta,
-            phi_field: phi,
-            en_field: en,
-            rn_field: rn,
-        }
-        for pt, eta, phi, en, rn in zip(
-            unzipped[0], unzipped[1], unzipped[2], unzipped[3], unzipped[4]
-        )
-    ])
+    field_names = list(collapsed_dict.keys())
+
+    result = []
+    for values in zip(*unzipped):
+        entry = {field: val for field, val in zip(field_names, values)}
+        result.append(entry)
+
+    return ak.Array(result)
+
 
 def filter_and_sort_by_event(llp_raw_data, actual_events):
     event_keys = np.stack([
