@@ -20,13 +20,13 @@ def calculate_efficiency(numerator, denominator):
     return efficiency, efficiency_error
 
 def get_matched_data(llp_data, jet_data, x_axis = "llp_pt", minDeltaR = 0.2):
-    dR = deltaR(llp_data["llp_eta"], llp_data["llp_phi"], jet_data["jet_eta"][:, None], jet_data["jet_phi"][:, None])
+    dR = deltaR(llp_data["llp_eta"], llp_data["llp_phi"], jet_data["HLT_jet_eta"][:, None], jet_data["HLT_jet_phi"][:, None])
     smallest_dR = ak.min(dR, axis=-1)
 
     return ak.to_numpy(ak.flatten(llp_data[smallest_dR < minDeltaR][x_axis]))
 
 def get_smalled_dr(llp_data, jet_data):
-    dR = deltaR(llp_data["llp_eta"], llp_data["llp_phi"], jet_data["jet_eta"][:, None], jet_data["jet_phi"][:, None])
+    dR = deltaR(llp_data["llp_eta"], llp_data["llp_phi"], jet_data["HLT_jet_eta"][:, None], jet_data["HLT_jet_phi"][:, None])
     return ak.min(dR, axis=-1)
 
 def print_data(data, num_events=0):
@@ -191,3 +191,39 @@ def filter_and_sort_by_event(llp_raw_data, actual_events):
     ))
     return filtered[order]
 
+import awkward as ak
+import hashlib
+
+def hash_fields(run, event, index):
+    """
+    Computes a unique numeric hash per jet while preserving jagged array structure.
+    
+    Parameters
+    ----------
+    run, event, index : awkward.Array
+        Jagged arrays of jet information per event.
+    
+    Returns
+    -------
+    awkward.Array
+        Jagged array of hashed jet IDs, same structure as input.
+    """
+    # Flatten all arrays to 1D
+    flat_run   = ak.flatten(run)
+    flat_event = ak.flatten(event)
+    flat_index = ak.flatten(index)
+
+    # Create string keys for each jet
+    keys = [
+        f"{r}_{e}_{i}" 
+        for r, e, i in zip(flat_run, flat_event, flat_index)
+    ]
+
+    # Compute 12-digit numeric hash
+    flat_hashes = [
+        int(hashlib.sha1(k.encode()).hexdigest(), 16) % (10**12)
+        for k in keys
+    ]
+
+    # Re-nest hashes to original jagged structure
+    return ak.unflatten(flat_hashes, ak.num(index))
