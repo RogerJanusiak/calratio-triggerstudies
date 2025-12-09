@@ -198,6 +198,46 @@ def filter_and_sort_by_event(llp_raw_data, actual_events):
     ))
     return filtered[order]
 
+def sort_data_by_event_and_jet(array: ak.Array, prefix: str = "track") -> ak.Array:
+    en_field = f"{prefix}_en"
+    rn_field = f"{prefix}_rn"
+    jet_field = f"{prefix}_jet_index"
+
+    if en_field not in array.fields or rn_field not in array.fields or jet_field not in array.fields:
+        raise ValueError(f"Array must contain fields '{en_field}', '{rn_field}', '{jet_field}'")
+
+    en = ak.to_numpy(array[en_field])
+    rn = ak.to_numpy(array[rn_field])
+    jet = ak.to_numpy(array[jet_field])
+
+    order = np.lexsort((jet, en, rn))
+    sorted_array = array[order]
+
+    keys = np.stack(
+        (rn[order], en[order], jet[order]),
+        axis=1
+    )
+    _, _, counts = np.unique(keys, axis=0, return_index=True, return_counts=True)
+
+    grouped = ak.unflatten(sorted_array, counts)
+
+    collapsed_dict = {
+        field: grouped[field] for field in grouped.fields if field.startswith(prefix)
+    }
+
+    collapsed = ak.zip(collapsed_dict)
+    unzipped = ak.unzip(collapsed)
+
+    field_names = list(collapsed_dict.keys())
+
+    result = []
+    for values in zip(*unzipped):
+        entry = {field: val for field, val in zip(field_names, values)}
+        result.append(entry)
+
+    return ak.Array(result)
+
+
 import awkward as ak
 import hashlib
 
