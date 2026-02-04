@@ -274,3 +274,14 @@ def hash_fields(run, event, index):
 
     # Re-nest hashes to original jagged structure
     return ak.unflatten(flat_hashes, ak.num(index))
+
+def get_mask_data(mask):
+    flat_mask = ak.flatten(mask, axis=None)
+
+    n_true = ak.sum(flat_mask)
+    n_total = len(flat_mask)
+    n_false = n_total - n_true
+
+    print("Total:", n_total)
+    print("True :", n_true)
+    print("False:", n_false)
