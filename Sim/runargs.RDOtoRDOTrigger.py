@@ -35,7 +35,7 @@ runArgs.jobNumber = 1
 runArgs.athenaopts = ['--preloadlib=$ATLASMKLLIBDIR_PRELOAD/libintlc.so.5:$ATLASMKLLIBDIR_PRELOAD/libimf.so']
 
 # Explicitly added to process all events in this step
-runArgs.maxEvents = 100
+runArgs.maxEvents = -1
 
  # Input data
 runArgs.inputRDOFile = ['/data/rjanusia/CalRatio/tmp.RDO']
