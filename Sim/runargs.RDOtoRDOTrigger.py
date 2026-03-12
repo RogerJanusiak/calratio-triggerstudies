@@ -24,7 +24,7 @@ runArgs.preExec = [
 ]
 runArgs.preInclude = ['Campaigns.MC23c']
 runArgs.autoConfiguration = ['everything']
-runArgs.conditionsTag = 'OFLCOND-MC23-SDR-RUN3-08'
+runArgs.conditionsTag = 'OFLCOND-MC23-SDR-RUN3-11-02'
 runArgs.geometryVersion = 'ATLAS-R3S-2021-03-02-00'
 runArgs.runNumber = 537565
 runArgs.digiSeedOffset1 = 1
@@ -35,7 +35,7 @@ runArgs.jobNumber = 1
 runArgs.athenaopts = ['--preloadlib=$ATLASMKLLIBDIR_PRELOAD/libintlc.so.5:$ATLASMKLLIBDIR_PRELOAD/libimf.so']
 
 # Explicitly added to process all events in this step
-runArgs.maxEvents = -1
+runArgs.maxEvents = 100
 
  # Input data
 runArgs.inputRDOFile = ['/data/rjanusia/CalRatio/tmp.RDO']

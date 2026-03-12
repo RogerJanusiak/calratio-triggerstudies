@@ -18,7 +18,7 @@ If you want to run analysies on the AOD file you can get a ntuple from it using 
 
 ### Step 3b: Derivation
 
-In order to run the emulation we need to use the derivation. Using the script in the DAOD folder you can get that script to run.
+In order to run the emulation we need to use the derivation. Using the script in the DAOD folder you can get that script to run. If you are looking to run the derivation without any changes made to it, use the branch derivation_default. I will add a branch shortly that has none of the thinning and that will be derivation_no_thin.
 
 ## Trigger Configuration Format
 
