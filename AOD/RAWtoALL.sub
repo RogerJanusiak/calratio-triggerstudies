@@ -1,0 +1,19 @@
+Universe = vanilla
+
+arguments = $(branch) $(trigger_chain)
+
+Output = /home/rjanusia/WorkingDirectory/CalRatio/CondorWorkflow/Logs/$(branch)/AOD.$(branch).$(trigger_chain).$(Cluster).$(Process).out
+Error = /home/rjanusia/WorkingDirectory/CalRatio/CondorWorkflow/Logs/$(branch)/AOD.$(branch).$(trigger_chain).$(Cluster).$(Process).err
+Log = /home/rjanusia/WorkingDirectory/CalRatio/CondorWorkflow/Logs/$(branch)/AOD.$(branch).$(trigger_chain).log
+
+Executable = start.sh
+
+request_memory = 64GB
+request_cpus = 12
+
+queue branch, trigger_chain from (
+  base_changes HLT_j30_momemfrac006_calratio_L1jJ160 
+  base_monitoring HLT_j30_momemfrac006_calratio_L1jJ160 
+  base_monitoring HLT_j30_CLEANllp_momemfrac008_calratiovar_roiftf_preselj20emf8_L1jJ160
+  pileup_monitoring HLT_j30_momemfrac006_calratio_L1jJ160
+)
