@@ -25,7 +25,7 @@ runArgs.postInclude = ['PyJobTransforms.UseFrontier']
 runArgs.preExec = ["ConfigFlags.Trigger.AODEDMSet='AODFULL';ConfigFlags.Trigger.selectChains=['" + triggerChain + "'];ConfigFlags.Trigger.triggerMenuSetup='Dev_pp_run3_v1';"]
 runArgs.preInclude = ['Campaigns.MC23c']
 runArgs.autoConfiguration = ['everything']
-runArgs.conditionsTag = 'OFLCOND-MC23-SDR-RUN3-08'
+runArgs.conditionsTag = 'OFLCOND-MC23-SDR-RUN3-11-02'
 runArgs.geometryVersion = 'ATLAS-R3S-2021-03-02-00'
 runArgs.runNumber = 537565
 runArgs.digiSeedOffset1 = 1
