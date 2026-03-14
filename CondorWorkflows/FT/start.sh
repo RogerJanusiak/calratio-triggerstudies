@@ -1,8 +1,8 @@
 #!/bin/bash
-trigger_parts="$1"
+branch="$1"
 trigger_chain="$2"
 
-output_dir="/data/rjanusia/CalRatio/${trigger_parts}/${trigger_chain}/FT"
+output_dir="/data/rjanusia/CalRatio/WorkingData/E2/${branch}/${trigger_chain}/FT"
 mkdir -p "$output_dir"
 
 mkdir -p workingDir
@@ -30,6 +30,6 @@ chmod a+x x86_64-el9-gcc13-opt/bin/run_trigger.py
 
 cd ../run/
 source ../build/x86_64-el9-gcc13-opt/setup.sh
-run_trigger.py --regionName trigger --nevents -1 --verbosity info --inputDS /data/rjanusia/CalRatio/${trigger_parts}/${trigger_chain}/AOD/AOD_Trig_"$trigger_parts".pool.root.1 --triggerChain ${trigger_chain}
+run_trigger.py --regionName trigger --nevents -1 --verbosity info --inputDS /data/rjanusia/CalRatio/WorkingData/E2/${branch}/${trigger_chain}/AOD/AOD_Trig_"$branch".pool.root.1 --triggerChain ${trigger_chain}
 
 cp -r submit_dir $output_dir/submit_dir
