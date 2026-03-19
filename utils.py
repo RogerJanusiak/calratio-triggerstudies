@@ -99,7 +99,7 @@ def build_sx_spec(query, ds_name: str, run_locally: bool = False):
         raise ValueError(f"Unable to run dataset {ds_name} locally.")
 
     if use_local:
-        codegen_name, adaptor = sx_local.install_sx_local("docker://sslhep/servicex_func_adl_xaod_transformer:25.2.41", sx_local.Platform.singularity)
+        codegen_name, adaptor = sx_local.install_sx_local("docker://sslhep/servicex_func_adl_xaod_transformer:25.2.80", sx_local.Platform.singularity)
         backend_name = "local"
     else:
         backend_name = "servicex"
