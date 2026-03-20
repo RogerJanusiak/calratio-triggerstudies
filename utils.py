@@ -383,23 +383,23 @@ def _tdt_jet_passed_processor(
             "metadata_type": "add_cpp_function",
             "name": "tdt_jet_passed",
             "include_files": [],
-            "arguments": ["trigger", "offline_object"],
+            "arguments": ["trigger", "offline_object", "container"],
             "code": [
                 "bool passed = false;",
-                "if (m_trigDec->isPassed(trigger)) {",
-                'std::vector<TrigCompositeUtils::LinkInfo<xAOD::JetContainer>> features_vector = m_trigDec->features<xAOD::JetContainer>(trigger, TrigDefs::Physics, "HLT_AntiKt4EMTopoJets_subjesIS");',
-                "double offline_eta = offline_object->eta();",
-                "double offline_phi = offline_object->phi();",
-                "for (const auto& linkInfo : features_vector) {",
-                "if (!linkInfo.link.isValid()) continue;",
-                "const xAOD::Jet* jet = *(linkInfo.link);",
-                "double deta = jet->eta() - offline_eta;",
-                "double dphi = jet->phi() - offline_phi;",
-                "while (dphi > M_PI) dphi -= 2*M_PI;",
-                "while (dphi < -M_PI) dphi += 2*M_PI;",
-                "double dR = std::sqrt(deta*deta + dphi*dphi);",
-                "if (dR < 0.01) { passed = true; break; }",
-                "}",
+                    "if (m_trigDec->isPassed(trigger)) {",
+                    'std::vector<TrigCompositeUtils::LinkInfo<xAOD::JetContainer>> features_vector = m_trigDec->features<xAOD::JetContainer>(trigger, TrigDefs::Physics, container);',
+                    "double offline_eta = offline_object->eta();",
+                    "double offline_phi = offline_object->phi();",
+                    "for (const auto& linkInfo : features_vector) {",
+                        "if (!linkInfo.link.isValid()) continue;",
+                        "const xAOD::Jet* jet = *(linkInfo.link);",
+                        "double deta = jet->eta() - offline_eta;",
+                        "double dphi = jet->phi() - offline_phi;",
+                        "while (dphi > M_PI) dphi -= 2*M_PI;",
+                        "while (dphi < -M_PI) dphi += 2*M_PI;",
+                        "double dR = std::sqrt(deta*deta + dphi*dphi);",
+                        "if (dR < 0.01) { passed = true; break; }",
+                    "}",
                 "}",
             ],
             "result_name": "passed",
@@ -411,7 +411,7 @@ def _tdt_jet_passed_processor(
 
 
 @func_adl_callable(_tdt_jet_passed_processor)
-def tdt_jet_passed(trigger: str, offline_object: Jet_v1) -> bool: ...
+def tdt_jet_passed(trigger: str, offline_object: Jet_v1, container: str) -> bool: ...
 
 
 def _tdt_chain_fired_processor(
