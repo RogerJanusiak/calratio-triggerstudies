@@ -18,4 +18,5 @@ queue branch, trigger_chain from (
   base_monitoring HLT_j30_momemfrac008_calratiovar_roiftf_preselj20emf8_L1jJ160
   base_monitoring HLT_j30_CLEANllp_momemfrac008_calratiovar_roiftf_preselj20emf8_L1jJ160
   pileup_monitoring HLT_j30_momemfrac006_calratio_L1jJ160
+  pileup_notrack_monitoring HLT_j30_momemfrac006_calratio_L1jJ160
 )
