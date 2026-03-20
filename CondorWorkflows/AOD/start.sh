@@ -16,6 +16,6 @@ asetup Athena,24.0,latest
 
 TRIGGER="${trigger_chain}" athena.py --preloadlib=$ATLASMKLLIBDIR_PRELOAD/libintlc.so.5:$ATLASMKLLIBDIR_PRELOAD/libimf.so --CA \
 --filesInput=/data/rjanusia/CalRatio/WorkingData/E2/${branch}/${trigger_chain}/Sim/tmp.RDO_TRIG_"$branch" \
-/home/rjanusia/WorkingDirectory/CalRatio/calratioemulation/CondorWorkflow/AOD/runargs.RAWtoALL.py
+/home/rjanusia/WorkingDirectory/CalRatio/calratioemulation/CondorWorkflows/AOD/runargs.RAWtoALL.py
 
 cp AOD_Trig.pool.root.1 /data/rjanusia/CalRatio/WorkingData/E2/${branch}/${trigger_chain}/AOD/AOD_Trig_"$branch".pool.root.1
