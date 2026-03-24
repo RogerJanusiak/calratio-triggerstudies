@@ -13,11 +13,6 @@ from typing import Tuple, TypeVar
 from func_adl import func_adl_callable, ObjectStream
 import ast
 
-import servicex_local as sx_local
-
-from servicex import deliver, Sample, ServiceXSpec
-from servicex_analysis_utils import to_awk
-
 
 def delta_phi(phi_a, phi_b):
     dphi = phi_a - phi_b
@@ -45,7 +40,10 @@ def calculate_efficiency(numerator, denominator):
     return efficiency, efficiency_error
 
 
-def get_matched_data(llp_data, jet_data, x_axis="llp_pt", minDeltaR=0.2):
+def get_matched_data(llp_data, jet_data, x_axis="llp_pt", minDeltaR=0.2, first_jet_only=False):
+    if first_jet_only:
+        jet_data = jet_data[:, 0:1]
+
     dR = deltaR(
         llp_data["llp_eta"],
         llp_data["llp_phi"],
@@ -124,63 +122,6 @@ colors = {
     "track_secondary": "#9AD0F3",
     "track_tertiary": "#BDE3F7",  # slightly darker pale blue
 }
-
-
-def build_sx_spec(query, ds_name: str, run_locally: bool = False):
-    """Build a ServiceX spec from the given query and dataset."""
-
-    dataset, use_local = sx_local.find_dataset(ds_name, prefer_local=run_locally)
-
-    if run_locally is not use_local:
-        raise ValueError(f"Unable to run dataset {ds_name} locally.")
-
-    if use_local:
-        codegen_name, adaptor = sx_local.install_sx_local(
-            "docker://sslhep/servicex_func_adl_xaod_transformer:25.2.80",
-            sx_local.Platform.singularity,
-        )
-        backend_name = "local"
-    else:
-        backend_name = "servicex"
-        codegen_name = "atlasr25"
-        adaptor = ""
-
-    # Build the ServiceX spec
-    spec = ServiceXSpec(
-        Sample=[
-            Sample(
-                Name="MySample",
-                Dataset=dataset,
-                Query=query,
-                Codegen=codegen_name,
-            ),
-        ],
-    )
-
-    return spec, backend_name, adaptor
-
-
-def get_data(
-    ds_name: str,
-    query: ObjectStream,
-    ignore_cache=False,
-    run_locally=False,
-):
-    """Run a query against a dataset, either locally or remotely."""
-
-    spec, backend_name, adaptor = build_sx_spec(query, ds_name, run_locally)
-    if run_locally:
-        sx_result = sx_local.deliver(
-            spec, adaptor=adaptor, ignore_local_cache=ignore_cache
-        )
-    else:
-        sx_result = deliver(
-            spec, servicex_name=backend_name, ignore_local_cache=ignore_cache
-        )
-
-    result_list = to_awk(sx_result)["MySample"]
-
-    return result_list
 
 
 def sort_data_by_event(array: ak.Array, prefix: str = "track") -> ak.Array:
