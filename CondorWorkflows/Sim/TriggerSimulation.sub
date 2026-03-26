@@ -12,11 +12,42 @@ request_memory = 64GB
 request_cpus = 12
 
 queue branch, trigger_chain from (
+  aod_testing HLT_j30_momemfrac006_calratio_L1jJ160 
+
   base_changes HLT_j30_momemfrac006_calratio_L1jJ160 
-  base_monitoring HLT_j30_momemfrac006_calratio_L1jJ160 
-  base_monitoring HLT_j30_CLEANllp_momemfrac006_calratio_L1jJ160 
-  base_monitoring HLT_j30_momemfrac008_calratiovar_roiftf_preselj20emf8_L1jJ160
-  base_monitoring HLT_j30_CLEANllp_momemfrac008_calratiovar_roiftf_preselj20emf8_L1jJ160
-  pileup_monitoring HLT_j30_momemfrac006_calratio_L1jJ160
-  pileup_notrack_monitoring HLT_j30_momemfrac006_calratio_L1jJ160
+
+  # base_monitoring
+    # Base Chain
+      # With Tracks
+      base_monitoring HLT_j30_momemfrac006_calratio_L1jJ160 
+      base_monitoring HLT_j30_momemfrac008_calratio_L1jJ160 
+      base_monitoring HLT_j30_momemfrac024_calratio_L1jJ160 
+
+      base_monitoring HLT_j30_CLEANllp_momemfrac006_calratio_L1jJ160 
+      base_monitoring HLT_j30_CLEANllp_momemfrac008_calratio_L1jJ160 
+      base_monitoring HLT_j30_CLEANllp_momemfrac024_calratio_L1jJ160 
+
+      #Without Tracks
+      base_monitoring HLT_j30_momemfrac006_calratio_notrack_L1jJ160 
+      base_monitoring HLT_j30_momemfrac008_calratio_notrack_L1jJ160 
+      base_monitoring HLT_j30_momemfrac024_calratio_notrack_L1jJ160 
+
+      base_monitoring HLT_j30_CLEANllp_momemfrac006_calratio_notrack_L1jJ160 
+      base_monitoring HLT_j30_CLEANllp_momemfrac008_calratio_notrack_L1jJ160 
+      base_monitoring HLT_j30_CLEANllp_momemfrac024_calratio_notrack_L1jJ160 
+    
+    # Pileup Chain
+      base_monitoring HLT_j30_momemfrac008_calratiovar_roiftf_preselj20emf8_L1jJ160
+      base_monitoring HLT_j30_CLEANllp_momemfrac008_calratiovar_roiftf_preselj20emf8_L1jJ160
+
+  # pileup_monitoring
+    # Track
+    pileup_monitoring HLT_j30_momemfrac006_calratio_L1jJ160 
+    pileup_monitoring HLT_j30_momemfrac008_calratio_L1jJ160 
+    pileup_monitoring HLT_j30_momemfrac024_calratio_L1jJ160 
+
+    # Without Tracks
+    pileup_monitoring HLT_j30_momemfrac006_calratio_notrack_L1jJ160 
+    pileup_monitoring HLT_j30_momemfrac008_calratio_notrack_L1jJ160 
+    pileup_monitoring HLT_j30_momemfrac024_calratio_notrack_L1jJ160 
 )
