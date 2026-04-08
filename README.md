@@ -8,18 +8,56 @@ An emulation of the CalRatio HLT trigger written in Python. This allows for rapi
 
 ## Table of Contents
 
-1. [Workflow/Data Eras](#workflowdata-eras)
-2. [Repository Structure](#repository-structure)
+1. [Getting Started](#getting-started)
+   - [Python Environment Setup](#python-environment-setup)
+   - [CondorWorkflows Setup](#condorworkflows-setup)
+2. [Workflow/Data Eras](#workflowdata-eras)
+3. [Repository Structure](#repository-structure)
    - [Emulation](#emulation)
    - [Simulation](#simulation)
    - [Emulation Studies](#emulation-studies)
    - [Data Studies](#data-studies)
    - [Design Studies](#design-studies)
    - [Test Data Studies](#test-data-studies)
-3. [Trigger Data Workflow (Condor)](#trigger-data-workflow-condor)
+4. [Trigger Data Workflow (Condor)](#trigger-data-workflow-condor)
    - [Step 1: Trigger Simulation](#step-1-trigger-simulation)
    - [Step 2: AOD Creation](#step-2-aod-creation)
-4. [Branch Configuration](#branch-configuration)
+5. [Branch Configuration](#branch-configuration)
+
+---
+
+## Getting Started
+
+### Python Environment Setup
+
+Run the setup script from the repo root to create a Python virtual environment and install all dependencies:
+
+```bash
+bash setup.sh
+```
+
+Once complete, activate the environment before running any notebooks or scripts:
+
+```bash
+source .venv/bin/activate
+```
+
+### CondorWorkflows Setup
+
+Before submitting any Condor jobs, run the CondorWorkflows setup script to configure your GitLab OAuth token and data directory:
+
+```bash
+bash CondorWorkflows/setup.sh
+```
+
+This writes your configuration to `CondorWorkflows/config.sh` and creates the required Condor log directories. You only need to run this once (or again if your token or data directory changes).
+
+Before submitting a job, load your config:
+
+```bash
+source CondorWorkflows/config.sh
+condor_submit CondorWorkflows/Sim/TriggerSimulation.sub
+```
 
 ---
 
