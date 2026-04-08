@@ -2,7 +2,7 @@ Universe = vanilla
 
 arguments = $(branch)
 
-Output = /home/rjanusia/WorkingDirectory/CalRatio/calratioemulation/CondorWorkflows/Logs/$(branch)/Sim.$(branch).$(trigger_chain).$(Cluster).$(Process).out
+Output = /home/rjanusia/WorkingDirectory/CalRatio/calratioemulation/CondorWorkflows/Logs/$(branch)/Sim.$(branch).$(Cluster).$(Process).out
 Error = /home/rjanusia/WorkingDirectory/CalRatio/calratioemulation/CondorWorkflows/Logs/$(branch)/Sim.$(branch).$(Cluster).$(Process).err
 Log = /home/rjanusia/WorkingDirectory/CalRatio/calratioemulation/CondorWorkflows/Logs/$(branch)/Sim.$(branch).log
 
