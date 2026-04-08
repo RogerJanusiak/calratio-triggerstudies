@@ -7,6 +7,7 @@ import hashlib
 from func_adl_servicex_xaodr25 import FADLStream
 from func_adl_servicex_xaodr25.xAOD.eventinfo_v1 import EventInfo_v1
 from func_adl_servicex_xaodr25.xAOD.truthparticle_v1 import TruthParticle_v1
+from func_adl_servicex_xaodr25.xAOD.trackparticle_v1 import TrackParticle_v1
 from func_adl_servicex_xaodr25.xAOD.jet_v1 import Jet_v1
 
 from typing import Tuple, TypeVar
@@ -277,6 +278,7 @@ T = TypeVar("T")
 class TopLevelEvent:
     event_info: EventInfo_v1
     llps: FADLStream[TruthParticle_v1]
+    tracks: FADLStream[TrackParticle_v1]
     jets: FADLStream[Jet_v1]
 
 
@@ -323,16 +325,18 @@ def _tdt_jet_passed_processor(
         {
             "metadata_type": "add_cpp_function",
             "name": "tdt_jet_passed",
-            "include_files": [],
+            "include_files": ["TrigCompositeUtils/TrigCompositeUtils.h"],
             "arguments": ["trigger", "offline_object", "container"],
             "code": [
                 "bool passed = false;",
-                    "if (m_trigDec->isPassed(trigger)) {",
+                "if (m_trigDec->isPassed(trigger)) {",
                     'std::vector<TrigCompositeUtils::LinkInfo<xAOD::JetContainer>> features_vector = m_trigDec->features<xAOD::JetContainer>(trigger, TrigDefs::Physics, container);',
                     "double offline_eta = offline_object->eta();",
                     "double offline_phi = offline_object->phi();",
                     "for (const auto& linkInfo : features_vector) {",
                         "if (!linkInfo.link.isValid()) continue;",
+                        "if (linkInfo.source == nullptr) continue;",
+                        'if (linkInfo.source->name() != "H") continue;',
                         "const xAOD::Jet* jet = *(linkInfo.link);",
                         "double deta = jet->eta() - offline_eta;",
                         "double dphi = jet->phi() - offline_phi;",
@@ -347,12 +351,12 @@ def _tdt_jet_passed_processor(
             "return_type": "bool",
         }
     )
-
     return (_add_decision_tool(new_s), a)
 
 
 @func_adl_callable(_tdt_jet_passed_processor)
 def tdt_jet_passed(trigger: str, offline_object: Jet_v1, container: str) -> bool: ...
+
 
 
 def _tdt_chain_fired_processor(
@@ -397,3 +401,89 @@ def tdt_chain_fired(triggers: str) -> bool:
         bool: True if the TDT says this chain has fired on this event, false other wise.
     """
     ...
+
+def _tdt_jet_source_name_processor(
+    s: ObjectStream[T], a: ast.Call
+) -> Tuple[ObjectStream[T], ast.Call]:
+    new_s = s.MetaData(
+        {
+            "metadata_type": "add_cpp_function",
+            "name": "tdt_jet_source_name",
+            "include_files": ["TrigCompositeUtils/TrigCompositeUtils.h"],
+            "arguments": ["trigger", "offline_object", "container"],
+            "code": [
+                'std::string source_name = "none";',
+                "if (m_trigDec->isPassed(trigger)) {",
+                    'std::vector<TrigCompositeUtils::LinkInfo<xAOD::JetContainer>> features_vector = m_trigDec->features<xAOD::JetContainer>(trigger, TrigDefs::Physics, container);',
+                    "double offline_eta = offline_object->eta();",
+                    "double offline_phi = offline_object->phi();",
+                    "for (const auto& linkInfo : features_vector) {",
+                        "if (!linkInfo.link.isValid()) continue;",
+                        "const xAOD::Jet* jet = *(linkInfo.link);",
+                        "double deta = jet->eta() - offline_eta;",
+                        "double dphi = jet->phi() - offline_phi;",
+                        "while (dphi > M_PI) dphi -= 2*M_PI;",
+                        "while (dphi < -M_PI) dphi += 2*M_PI;",
+                        "double dR = std::sqrt(deta*deta + dphi*dphi);",
+                        "if (dR < 0.01) {",
+                            "source_name = (linkInfo.source != nullptr) ? linkInfo.source->name() : \"null\";",
+                            "break;",
+                        "}",
+                    "}",
+                "}",
+            ],
+            "result_name": "source_name",
+            "return_type": "std::string",
+        }
+    )
+    return (_add_decision_tool(new_s), a)
+
+
+@func_adl_callable(_tdt_jet_source_name_processor)
+def tdt_jet_source_name(trigger: str, offline_object: Jet_v1, container: str) -> str: ...
+
+def _tdt_jet_parent_name_processor(
+    s: ObjectStream[T], a: ast.Call
+) -> Tuple[ObjectStream[T], ast.Call]:
+    new_s = s.MetaData(
+        {
+            "metadata_type": "add_cpp_function",
+            "name": "tdt_jet_parent_name",
+            "include_files": [
+                "TrigCompositeUtils/TrigCompositeUtils.h",
+                "xAODTrigger/TrigCompositeContainer.h",
+            ],
+            "arguments": ["trigger", "offline_object", "container"],
+            "code": [
+                'std::string parent_name = "none";',
+                "if (m_trigDec->isPassed(trigger)) {",
+                    'std::vector<TrigCompositeUtils::LinkInfo<xAOD::JetContainer>> features_vector = m_trigDec->features<xAOD::JetContainer>(trigger, TrigDefs::Physics, container);',
+                    "double offline_eta = offline_object->eta();",
+                    "double offline_phi = offline_object->phi();",
+                    "for (const auto& linkInfo : features_vector) {",
+                        "if (!linkInfo.link.isValid()) continue;",
+                        "const xAOD::Jet* jet = *(linkInfo.link);",
+                        "double deta = jet->eta() - offline_eta;",
+                        "double dphi = jet->phi() - offline_phi;",
+                        "while (dphi > M_PI) dphi -= 2*M_PI;",
+                        "while (dphi < -M_PI) dphi += 2*M_PI;",
+                        "double dR = std::sqrt(deta*deta + dphi*dphi);",
+                        "if (dR < 0.01) {",
+                            "if (linkInfo.source != nullptr && linkInfo.source->hasObjectLink(TrigCompositeUtils::seedString())) {",
+                                "auto seedLink = linkInfo.source->objectLink<xAOD::TrigCompositeContainer>(TrigCompositeUtils::seedString());",
+                                "if (seedLink.isValid()) parent_name = (*seedLink)->name();",
+                            "}",
+                            "break;",
+                        "}",
+                    "}",
+                "}",
+            ],
+            "result_name": "parent_name",
+            "return_type": "std::string",
+        }
+    )
+    return (_add_decision_tool(new_s), a)
+
+
+@func_adl_callable(_tdt_jet_parent_name_processor)
+def tdt_jet_parent_name(trigger: str, offline_object: Jet_v1, container: str) -> str: ...
