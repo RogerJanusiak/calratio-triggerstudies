@@ -4,11 +4,22 @@
 # Version: $Id: trfExe.py 792052 2017-01-13 13:36:51Z mavogel $
 # Import runArgs class
 
-import os
-
-triggerChain = os.environ.get("TRIGGER", "")
-
-print(f"Trigger: {triggerChain}")
+triggerChains = (
+    "'HLT_j30_momemfrac006_calratio_L1jJ160'," + 
+    "'HLT_j30_momemfrac008_calratio_L1jJ160'," + 
+    "'HLT_j30_momemfrac024_calratio_L1jJ160'," + 
+    "'HLT_j30_CLEANllp_momemfrac006_calratio_L1jJ160'," + 
+    "'HLT_j30_CLEANllp_momemfrac008_calratio_L1jJ160'," + 
+    "'HLT_j30_CLEANllp_momemfrac024_calratio_L1jJ160'," + 
+    "'HLT_j30_momemfrac006_calratio_notrack_L1jJ160'," + 
+    "'HLT_j30_momemfrac008_calratio_notrack_L1jJ160'," + 
+    "'HLT_j30_momemfrac024_calratio_notrack_L1jJ160'," + 
+    "'HLT_j30_CLEANllp_momemfrac006_calratio_notrack_L1jJ160'," + 
+    "'HLT_j30_CLEANllp_momemfrac008_calratio_notrack_L1jJ160'," + 
+    "'HLT_j30_CLEANllp_momemfrac024_calratio_notrack_L1jJ160'," + 
+    "'HLT_j30_momemfrac008_calratiovar_roiftf_preselj20emf8_L1jJ160'," + 
+    "'HLT_j30_CLEANllp_momemfrac008_calratiovar_roiftf_preselj20emf8_L1jJ160'"
+)
 
 from PyJobTransforms.trfJobOptions import RunArguments
 runArgs = RunArguments()
@@ -19,7 +30,7 @@ runArgs.postInclude = ['PyJobTransforms.UseFrontier']
 runArgs.preExec = [
     "from AthenaCommon.Logging import log; "
     "log.setLevel(3);",
-    "ConfigFlags.Trigger.selectChains=['" + triggerChain + "'];",
+    "ConfigFlags.Trigger.selectChains=[" + triggerChains + "];",
     "ConfigFlags.Trigger.triggerMenuSetup='Dev_pp_run3_v1';"
 ]
 runArgs.preInclude = ['Campaigns.MC23c']
