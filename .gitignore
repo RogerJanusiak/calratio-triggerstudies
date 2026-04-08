@@ -2,3 +2,4 @@ __pycache__/
 .asetup.save
 Logs/
 *.asetup.save
+config.sh

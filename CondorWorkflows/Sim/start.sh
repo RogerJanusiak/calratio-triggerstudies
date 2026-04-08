@@ -1,7 +1,7 @@
 #!/bin/bash
 branch="$1"
 
-output_dir="/data/rjanusia/CalRatio/WorkingData/E2/${branch}/Sim"
+output_dir="${DATA_DIR}/${branch}/Sim"
 mkdir -p "$output_dir"
 
 mkdir -p workingDir
@@ -20,7 +20,7 @@ EOF
 mkdir build
 mkdir run
 
-git clone https://oauth2:REDACTED.01.100h8qinh@gitlab.cern.ch/rjanusia/athena.git
+git clone https://oauth2:${GITLAB_TOKEN}@gitlab.cern.ch/rjanusia/athena.git
 cd athena
 git checkout $branch
 asetup Athena,24.0.132
@@ -38,5 +38,5 @@ export PYTHONPATH=../build/x86_64-el9-gcc13-opt/python:$PYTHONPATH
 athena.py --preloadlib=$ATLASMKLLIBDIR_PRELOAD/libintlc.so.5:$ATLASMKLLIBDIR_PRELOAD/libimf.so --CA \
 /home/rjanusia/WorkingDirectory/CalRatio/calratioemulation/CondorWorkflows/Sim/runargs.RDOtoRDOTrigger.py
 
-cp tmp.RDO_TRIG /data/rjanusia/CalRatio/WorkingData/E2/${branch}/Sim/tmp.RDO_TRIG_"$branch"
-cp expert-monitoring.root /data/rjanusia/CalRatio/WorkingData/E2/${branch}/Sim/expert-monitoring-"$branch".root
+cp tmp.RDO_TRIG "${DATA_DIR}/${branch}/Sim/tmp.RDO_TRIG_${branch}"
+cp expert-monitoring.root "${DATA_DIR}/${branch}/Sim/expert-monitoring-${branch}.root"
