@@ -2,6 +2,7 @@
 set -e
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CALRATIO_DIR="$(cd "$REPO_DIR/.." && pwd)"
 CONFIG_FILE="$REPO_DIR/config.sh"
 
 echo "=== calratioemulation setup ==="
@@ -64,6 +65,9 @@ cat > "$CONFIG_FILE" << EOF
 # Run setup.sh to configure these values.
 # Source this file before submitting Condor jobs:
 #   source CondorWorkflows/config.sh && condor_submit CondorWorkflows/Sim/TriggerSimulation.sub
+
+# Root directory of the calratioemulation repository
+export CALRATIO_DIR="$CALRATIO_DIR"
 
 # GitLab OAuth token for cloning the athena repository
 export GITLAB_TOKEN="$GITLAB_TOKEN"
