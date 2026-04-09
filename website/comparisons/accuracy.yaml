@@ -1,0 +1,12 @@
+category: "Emulation Accuracy Study"
+
+comparisons:
+  - title: "Difference in Track Cut between Emulation and Simulation"
+    description: "These plots show that the track cut in the simulation is incorrect and when the emulation track cut is made to match we get a similar result!"
+    archived: false
+    tags: [emulation, simulation, tracks, era2]
+    plots:
+      - label: "Comparison with Emulation 0.002 GeV cut"
+        image: "images/accuracy/fixedtrack.png"
+      - label: "Comparison with Emulation 2 GeV cut"
+        image: "images/accuracy/track2gev.png"

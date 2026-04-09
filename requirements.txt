@@ -3,6 +3,7 @@ black
 func_adl_local
 ipykernel
 Jinja2
+pyyaml
 matplotlib
 numpy
 servicex
