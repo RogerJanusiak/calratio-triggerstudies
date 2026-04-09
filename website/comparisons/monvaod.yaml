@@ -1,0 +1,17 @@
+category: "Monitoring Output vs Simulation"
+
+comparisons:
+  - title: "Track Matching"
+    description: "Show the tracks from each match each other."
+    archived: false
+    tags: [monitoring, aod]
+    plots:
+      - label: "Difference in Tracks"
+        image: "images/trackst.png"
+  - title: "Jet Mismatch"
+    description: "The AOD has 4 extra jets that are not in the monitoring output. Source of difference unknown."
+    archived: false
+    tags: [monitoring, aod]
+    plots:
+      - label: "Difference in Jets"
+        image: "images/jetmismatch.png"
