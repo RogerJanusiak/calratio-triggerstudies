@@ -15,6 +15,6 @@ asetup Athena,24.0,latest
 
 athena.py --preloadlib=$ATLASMKLLIBDIR_PRELOAD/libintlc.so.5:$ATLASMKLLIBDIR_PRELOAD/libimf.so --CA \
 --filesInput="${DATA_DIR}/${branch}/Sim/tmp.RDO_TRIG_${branch}" \
-/home/rjanusia/WorkingDirectory/CalRatio/calratioemulation/CondorWorkflows/AOD/runargs.RAWtoALL.py
+${CALRATIO_DIR}/CondorWorkflows/AOD/runargs.RAWtoALL.py
 
 cp AOD_Trig.pool.root.1 "${DATA_DIR}/${branch}/AOD/AOD_Trig_${branch}.pool.root.1"

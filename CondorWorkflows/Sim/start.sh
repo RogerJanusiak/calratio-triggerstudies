@@ -36,7 +36,7 @@ source ../build/x86_64-el9-gcc13-opt/setup.sh
 export PYTHONPATH=../build/x86_64-el9-gcc13-opt/python:$PYTHONPATH
 
 athena.py --preloadlib=$ATLASMKLLIBDIR_PRELOAD/libintlc.so.5:$ATLASMKLLIBDIR_PRELOAD/libimf.so --CA \
-/home/rjanusia/WorkingDirectory/CalRatio/calratioemulation/CondorWorkflows/Sim/runargs.RDOtoRDOTrigger.py
+${CALRATIO_DIR}/CondorWorkflows/Sim/runargs.RDOtoRDOTrigger.py
 
 cp tmp.RDO_TRIG "${DATA_DIR}/${branch}/Sim/tmp.RDO_TRIG_${branch}"
 cp expert-monitoring.root "${DATA_DIR}/${branch}/Sim/expert-monitoring-${branch}.root"
