@@ -11,7 +11,7 @@ Executable = start.sh
 request_memory = 64GB
 request_cpus = 12
 
-getenv = GITLAB_TOKEN,DATA_DIR
+getenv = GITLAB_TOKEN,DATA_DIR,CALRATIO_DIR
 
 queue branch from (
   aod_testing 
