@@ -4,4 +4,4 @@ Logs/
 *.asetup.save
 config.sh
 .venv/
-website/docs/
+website/public/

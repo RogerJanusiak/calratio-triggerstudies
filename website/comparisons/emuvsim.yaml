@@ -1,0 +1,10 @@
+category: "Emulation vs Simulation"
+
+comparisons:
+  - title: "Track Matching"
+    description: "Show the tracks from each match each other."
+    archived: true
+    tags: [monitoring, aod, era2]
+    plots:
+      - label: "Difference in Tracks"
+        image: "images/trackst.png"

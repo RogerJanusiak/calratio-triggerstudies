@@ -9,7 +9,7 @@ from jinja2 import Environment, FileSystemLoader
 WEBSITE_DIR = Path(__file__).parent
 COMPARISONS_DIR = WEBSITE_DIR / "comparisons"
 IMAGES_DIR = WEBSITE_DIR / "images"
-OUTPUT_DIR = WEBSITE_DIR / "docs"
+OUTPUT_DIR = WEBSITE_DIR / "public"
 
 
 def load_comparisons():
@@ -60,7 +60,8 @@ def build():
     )
 
     (OUTPUT_DIR / "index.html").write_text(html)
-    print(f"Built {len(comparisons)} comparisons -> {OUTPUT_DIR / 'index.html'}")
+    out = OUTPUT_DIR / "index.html"
+    print(f"Built {len(comparisons)} comparisons -> {out}")
 
 
 if __name__ == "__main__":
