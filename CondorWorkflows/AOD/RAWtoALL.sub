@@ -15,6 +15,7 @@ getenv = GITLAB_TOKEN,DATA_DIR,CALRATIO_DIR
 
 queue branch from (
   aod_testing
+  base_changes
   base_monitoring 
   pileup_monitoring
 )
