@@ -136,6 +136,9 @@ This workflow tracks how data is processed for the CalRatio HLT trigger research
 
 Starting from a `tmp.RDO` file, run the trigger simulation using the script in the `Sim/` folder. This produces a new RDO file.
 
+The base tmp.RDO file can be downloaded from here:
+`rucio download user.rjanusia:tmp.RDO`
+
 ### Step 2: AOD Creation
 
 Convert the RDO output from Step 1 into an AOD using the script in the `AOD/` folder.
