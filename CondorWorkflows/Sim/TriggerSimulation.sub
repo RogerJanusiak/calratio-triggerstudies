@@ -2,9 +2,9 @@ Universe = vanilla
 
 arguments = $(branch)
 
-Output = /home/rjanusia/WorkingDirectory/CalRatio/calratioemulation/CondorWorkflows/Logs/$(branch)/Sim.$(branch).$(Cluster).$(Process).out
-Error = /home/rjanusia/WorkingDirectory/CalRatio/calratioemulation/CondorWorkflows/Logs/$(branch)/Sim.$(branch).$(Cluster).$(Process).err
-Log = /home/rjanusia/WorkingDirectory/CalRatio/calratioemulation/CondorWorkflows/Logs/$(branch)/Sim.$(branch).log
+Output = CondorWorkflows/Logs/$(branch)/Sim.$(branch).$(Cluster).$(Process).out
+Error = CondorWorkflows/Logs/$(branch)/Sim.$(branch).$(Cluster).$(Process).err
+Log = CondorWorkflows/Logs/$(branch)/Sim.$(branch).log
 
 Executable = start.sh
 
