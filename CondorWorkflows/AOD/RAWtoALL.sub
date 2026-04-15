@@ -18,4 +18,6 @@ queue branch from (
   base_changes
   base_monitoring 
   pileup_monitoring
+  base_monitoring_trackfix 
+  pileup_monitoring_trackfix
 )

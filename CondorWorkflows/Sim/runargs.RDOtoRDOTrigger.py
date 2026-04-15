@@ -5,20 +5,24 @@
 # Import runArgs class
 
 triggerChains = (
-    "'HLT_j30_momemfrac006_calratio_L1jJ160'," + 
-    "'HLT_j30_momemfrac008_calratio_L1jJ160'," + 
-    "'HLT_j30_momemfrac024_calratio_L1jJ160'," + 
-    "'HLT_j30_CLEANllp_momemfrac006_calratio_L1jJ160'," + 
-    "'HLT_j30_CLEANllp_momemfrac008_calratio_L1jJ160'," + 
-    "'HLT_j30_CLEANllp_momemfrac024_calratio_L1jJ160'," + 
-    "'HLT_j30_momemfrac006_calratio_notrack_L1jJ160'," + 
-    "'HLT_j30_momemfrac008_calratio_notrack_L1jJ160'," + 
-    "'HLT_j30_momemfrac024_calratio_notrack_L1jJ160'," + 
-    "'HLT_j30_CLEANllp_momemfrac006_calratio_notrack_L1jJ160'," + 
-    "'HLT_j30_CLEANllp_momemfrac008_calratio_notrack_L1jJ160'," + 
-    "'HLT_j30_CLEANllp_momemfrac024_calratio_notrack_L1jJ160'," + 
-    "'HLT_j30_momemfrac008_calratiovar_roiftf_preselj20emf8_L1jJ160'," + 
-    "'HLT_j30_CLEANllp_momemfrac008_calratiovar_roiftf_preselj20emf8_L1jJ160'"
+    "'HLT_j30_momemfrac006_calratio_L1jJ160'," +
+    "'HLT_j30_momemfrac008_calratio_L1jJ160'," +
+    "'HLT_j30_momemfrac024_calratio_L1jJ160'," +
+    "'HLT_j30_CLEANllp_momemfrac006_calratio_L1jJ160'," +
+    "'HLT_j30_CLEANllp_momemfrac008_calratio_L1jJ160'," +
+    "'HLT_j30_CLEANllp_momemfrac024_calratio_L1jJ160'," +
+    "'HLT_j30_momemfrac006_calratio_notrack_L1jJ160'," +
+    "'HLT_j30_momemfrac008_calratio_notrack_L1jJ160'," +
+    "'HLT_j30_momemfrac024_calratio_notrack_L1jJ160'," +
+    "'HLT_j30_CLEANllp_momemfrac006_calratio_notrack_L1jJ160'," +
+    "'HLT_j30_CLEANllp_momemfrac008_calratio_notrack_L1jJ160'," +
+    "'HLT_j30_CLEANllp_momemfrac024_calratio_notrack_L1jJ160'," +
+    "'HLT_j30_momemfrac008_calratiovar_roiftf_preselj20emf8_L1jJ160'," +
+    "'HLT_j30_momemfrac008_calratiovar_notrack_roiftf_preselj20emf8_L1jJ160'," +
+    "'HLT_j30_CLEANllp_momemfrac008_calratiovar_roiftf_preselj20emf8_L1jJ160'," +
+    "'HLT_j30_momemfrac006_L1jJ160'," +
+    "'HLT_j30_momemfrac008_L1jJ160'," +
+    "'HLT_j30_CLEANllp_momemfrac006_L1jJ160'"
 )
 
 from PyJobTransforms.trfJobOptions import RunArguments
