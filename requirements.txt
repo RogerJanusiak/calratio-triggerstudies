@@ -2,6 +2,7 @@ awkward
 black
 func_adl_local
 func_adl_xAOD
+nbformat
 ipykernel
 Jinja2
 pyyaml
