@@ -3,10 +3,22 @@ category: "Emulation Accuracy Study"
 comparisons:
   - title: "Difference in Track Cut between Emulation and Simulation"
     description: "These plots show that the track cut in the simulation is incorrect and when the emulation track cut is made to match we get a similar result!"
-    archived: false
+    archived: true
     tags: [emulation, simulation, tracks, era2]
     plots:
       - label: "Comparison with Emulation 0.002 GeV cut"
         image: "images/accuracy/fixedtrack.png"
       - label: "Comparison with Emulation 2 GeV cut"
         image: "images/accuracy/track2gev.png"
+    deprecated: "The GeV cut on the tracks was not the issue here, but what tracks were being used from the data. This connection is not there."
+  - title: "Make Track Fix in Emulation vs Simulation"
+    description: "To try and demonstrate the PT track cut issue these plots show it being fixed in the emulation and in the simulation to show that the two results match much closer, but in different ways."
+    archived: true
+    tags: [emulation, simulation, tracks, era2]
+    plots:
+      - label: "Comparison with Emulation 0.002 GeV cut"
+        image: "images/accuracy/fixedtrack.png"
+      - label: "Comparison with Simulation 0.002 GeV cut"
+        image: "images/accuracy/fixedtracksimvsemu.png"
+    deprecated: "The GeV cut on the tracks was not the issue here, but what tracks were being used from the data. This connection is not there."
+  

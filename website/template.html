@@ -139,6 +139,20 @@
       padding: 0.15rem 0.6rem;
     }
 
+    .deprecated-note {
+      margin: 0.5rem 1.25rem 0;
+      padding: 0.5rem 0.75rem;
+      background: #7a3d0022;
+      border-left: 3px solid #f0883e;
+      border-radius: 0 4px 4px 0;
+      font-size: 0.85rem;
+      color: #f0883e;
+    }
+    .deprecated-note::before {
+      content: "Deprecated: ";
+      font-weight: 700;
+    }
+
     .result-description {
       padding: 0.6rem 1.25rem 0;
       font-size: 0.85rem;
@@ -311,6 +325,10 @@
       <button class="copy-link" title="Copy link to this result"
               onclick="copyResultLink('{{ r.study }}', '{{ r._id }}', this)">&#128279;</button>
     </div>
+
+    {% if r.deprecated %}
+    <div class="deprecated-note">{{ r.deprecated }}</div>
+    {% endif %}
 
     {% if r.description %}
     <p class="result-description">{{ r.description }}</p>

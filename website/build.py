@@ -23,6 +23,7 @@ def load_results():
             c.setdefault("archived", False)
             c.setdefault("tags", [])
             c.setdefault("plots", [])
+            c.setdefault("deprecated", "")
             c["study"] = study
             c["_id"] = f"{yaml_file.stem}_{i}"
             results.append(c)
