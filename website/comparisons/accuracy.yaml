@@ -21,4 +21,10 @@ comparisons:
       - label: "Comparison with Simulation 0.002 GeV cut"
         image: "images/accuracy/fixedtracksimvsemu.png"
     deprecated: "The GeV cut on the tracks was not the issue here, but what tracks were being used from the data. This connection is not there."
-  
+  - title: "Current Emulation vs Simulation"
+    description: "This plot shows the current emulation and simulation results. These are now close enough to call the first step of the accuracy study completed."
+    archived: false
+    tags: [emulation, simulation, era2]
+    plots:
+      - label: "Comparison with Current Emulation"
+        image: "images/accuracy/sve.png"

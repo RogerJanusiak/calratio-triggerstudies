@@ -13,3 +13,4 @@ servicex-local
 servicex_analysis_utils
 uproot
 vector
+ipywidgets

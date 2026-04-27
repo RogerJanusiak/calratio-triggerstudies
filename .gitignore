@@ -5,3 +5,5 @@ Logs/
 config.sh
 .venv/
 website/public/
+servicex.yaml
+downloads/
