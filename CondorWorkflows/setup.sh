@@ -80,7 +80,6 @@ echo "Configuration saved to $CONFIG_FILE"
 echo ""
 
 # Create Condor log directories
-mkdir -p "$REPO_DIR/Logs/aod_testing"
 mkdir -p "$REPO_DIR/Logs/base_changes"
 mkdir -p "$REPO_DIR/Logs/base_monitoring"
 mkdir -p "$REPO_DIR/Logs/pileup_monitoring"
