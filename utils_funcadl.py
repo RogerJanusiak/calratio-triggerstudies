@@ -19,7 +19,7 @@ class TopLevelEvent:
     event_info: EventInfo_v1
     llps: FADLStream[TruthParticle_v1]
     tracks: FADLStream[TrackParticle_v1]
-    all_tracks: FADLStream[TrackParticle_v1]
+    id_tracks: FADLStream[TrackParticle_v1]
     truth_pileup: FADLStream[TruthParticle_v1]
     jets: FADLStream[Jet_v1]
     primary_vertices: FADLStream[Vertex_v1]
@@ -150,17 +150,17 @@ def _track_in_container_processor(
                 "bool in_container = false;",
                 "const xAOD::TrackParticleContainer* cont = nullptr;",
                 "if (evtStore()->retrieve(cont, container_name).isSuccess()) {",
-                "double offline_eta = offline_object->eta();",
                 "double offline_phi = offline_object->phi();",
-                "double offline_pt = offline_object->pt();",
+                "double offline_theta = offline_object->theta();",
+                "double offline_qOverP = offline_object->qOverP();",
                 "for (const auto* track : *cont) {",
-                "double deta = track->eta() - offline_eta;",
                 "double dphi = track->phi() - offline_phi;",
                 "while (dphi > M_PI) dphi -= 2*M_PI;",
                 "while (dphi < -M_PI) dphi += 2*M_PI;",
-                "double dR = std::sqrt(deta*deta + dphi*dphi);",
-                "double dpt = std::abs(track->pt() - offline_pt) / offline_pt;",
-                "if (dR < 0.01 && dpt < 0.01) { in_container = true; break; }",
+                "double dtheta = track->theta() - offline_theta;",
+                "double dR = std::sqrt(dphi*dphi + dtheta*dtheta);",
+                "double dqOverP = std::abs(track->qOverP() - offline_qOverP) / std::abs(offline_qOverP);",
+                "if (dR < 0.1 && dqOverP < 0.2) { in_container = true; break; }",
                 "}",
                 "}",
             ],
@@ -173,3 +173,54 @@ def _track_in_container_processor(
 
 @func_adl_callable(_track_in_container_processor)
 def track_in_container(offline_object: TrackParticle_v1, container_name: str) -> bool: ...
+
+
+def _add_truth_containers(s: ObjectStream[T]) -> ObjectStream[T]:
+    return s.MetaData(
+        {
+            "metadata_type": "inject_code",
+            "name": "truth_particle_link",
+            "header_includes": [
+                "xAODTruth/TruthParticle.h",
+                "xAODTruth/TruthParticleContainer.h",
+                "AthLinks/ElementLink.h",
+            ],
+            "private_members": [],
+            "instance_initialization": [],
+            "initialize_lines": [],
+            "link_libraries": ["xAODTruth"],
+        }
+    )
+
+
+def _track_truth_barcode_processor(
+    s: ObjectStream[T], a: ast.Call
+) -> Tuple[ObjectStream[T], ast.Call]:
+    new_s = s.MetaData(
+        {
+            "metadata_type": "add_cpp_function",
+            "name": "track_truth_barcode",
+            "include_files": [
+                "xAODTruth/TruthParticle.h",
+                "xAODTruth/TruthParticleContainer.h",
+            ],
+            "arguments": ["offline_object"],
+            "code": [
+                "int barcode = -1;",
+                "typedef ElementLink<xAOD::TruthParticleContainer> TruthLink_t;",
+                'static SG::AuxElement::Accessor<TruthLink_t> truthAcc("truthParticleLink");',
+                "static SG::AuxElement::Accessor<int> barcodeAcc(\"barcode\");",
+                "if (truthAcc.isAvailable(*offline_object) && truthAcc(*offline_object).isValid()) {",
+                "const xAOD::TruthParticle* tp = *truthAcc(*offline_object);",
+                "if (tp && barcodeAcc.isAvailable(*tp)) { barcode = barcodeAcc(*tp); }",
+                "}",
+            ],
+            "result_name": "barcode",
+            "return_type": "int",
+        }
+    )
+    return (_add_truth_containers(new_s), a)
+
+
+@func_adl_callable(_track_truth_barcode_processor)
+def track_truth_barcode(offline_object: TrackParticle_v1) -> int: ...
