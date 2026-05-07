@@ -1,14 +1,16 @@
-# The Docker image that will be used to build your app
 image: python:3.11-slim
+
 create-pages:
   pages:
-    # The folder that contains the files to be exposed at the Page URL
+    path_prefix: '$CI_COMMIT_REF_SLUG'
     publish: website/public
   rules:
-    # This ensures that only pushes to the default branch will trigger
-    # a pages deploy
+    # Don't deploy from the default branch — main intentionally has no website.
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
-  # Functions that should be executed before the build script is run
+      when: never
+    # Only run on branches that actually carry the website sources.
+    - exists:
+        - website/build.py
   before_script:
     - pip install jinja2 pyyaml
   script:
