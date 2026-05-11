@@ -14,9 +14,9 @@ This is the "production" version of the trigger — it matches the current trigg
 
 ### Emulation Dataset
 
-Running the emulation requires a specific AOD file, which is stored on rucio. Alternatively, it can be generated using the **Era2** condor workflows found in the corresponding branch.
+Running the emulation requires a specific AOD file, which is stored on rucio. Alternatively, it can be generated using the `data_processing` condor workflows found in the corresponding branch.
 
-> **Note:** The rucio dataset path will be added here.
+> **Current Rucio DS:** user.rjanusia:AOD_Trig_base_monitoring 
 
 ### Running Emulation
 
