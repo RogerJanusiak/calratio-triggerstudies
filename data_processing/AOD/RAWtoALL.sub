@@ -1,0 +1,20 @@
+Universe = vanilla
+
+arguments = $(branch)
+
+Output = $ENV(CALRATIO_DIR)/Logs/$(branch)/AOD.$(branch).$(Cluster).$(Process).out
+Error = $ENV(CALRATIO_DIR)/Logs/$(branch)/AOD.$(branch).$(Cluster).$(Process).err
+Log = $ENV(CALRATIO_DIR)/Logs/$(branch)/AOD.$(branch).log
+
+Executable = start.sh
+
+request_memory = 64GB
+request_cpus = 12
+
+getenv = GITLAB_TOKEN,DATA_DIR,CALRATIO_DIR
+
+queue branch from (
+  base_changes
+  base_monitoring 
+  pileup_monitoring
+)
