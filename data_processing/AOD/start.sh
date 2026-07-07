@@ -1,0 +1,20 @@
+#!/bin/bash
+branch="$1"
+
+output_dir="${DATA_DIR}/${branch}/AOD"
+mkdir -p "$output_dir"
+
+mkdir -p workingDir
+cd workingDir
+
+export ATLAS_LOCAL_ROOT_BASE=/cvmfs/atlas.cern.ch/repo/ATLASLocalRootBase
+export ALRB_localConfigDir=$HOME/localConfig
+source ${ATLAS_LOCAL_ROOT_BASE}/user/atlasLocalSetup.sh
+
+asetup Athena,24.0,latest
+
+athena.py --preloadlib=$ATLASMKLLIBDIR_PRELOAD/libintlc.so.5:$ATLASMKLLIBDIR_PRELOAD/libimf.so --CA \
+--filesInput="${DATA_DIR}/${branch}/Sim/tmp.RDO_TRIG_${branch}" \
+${CALRATIO_DIR}/AOD/runargs.RAWtoALL.py
+
+cp AOD_Trig.pool.root.1 "${DATA_DIR}/${branch}/AOD/AOD_Trig_${branch}.pool.root.1"
