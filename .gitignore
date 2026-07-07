@@ -8,3 +8,4 @@ website/public/
 servicex.yaml
 downloads/
 data_processing/track_training/track_training.egg-info
+training/track_pileup_training/track_pileup_training.egg-info
