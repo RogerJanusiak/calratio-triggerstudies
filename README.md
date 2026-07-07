@@ -14,13 +14,19 @@ This is the "production" version of the trigger — it matches the current trigg
 
 ### Emulation Dataset
 
-Running the emulation requires a specific AOD file, which is stored on rucio. Alternatively, it can be generated using the **Era2** condor workflows found in the corresponding branch.
+Running the emulation requires a specific AOD file, which is stored on rucio. Alternatively, it can be generated using the `data_processing` condor workflows found in the corresponding branch.
 
-> **Note:** The rucio dataset path will be added here.
+> **Current Rucio DS:** user.rjanusia:AOD_Trig_base_monitoring 
 
 ### Running Emulation
 
 To run the emulation setup a .venv using the requirements.txt. You will also need to setup to use ServiceX. To learn how to use this you can use this [documentation](https://tryservicex.org/guide/setup.html)
+
+---
+
+## Data Processing
+
+Sometimes you might need to recreate the AOD file that the emulation uses. The main reason for this is that a chain that you need to emulate on is not current setup in the AOD. To do this checkout the `data_processing` branch of the repo and follow the instructions in the README.md file located in that branch. 
 
 ---
 
