@@ -14,6 +14,14 @@ from func_adl_servicex_xaodr25 import FADLStream
 from func_adl_servicex_xaodr25.xAOD.eventinfo_v1 import EventInfo_v1
 from func_adl_servicex_xaodr25.xAOD.trackparticle_v1 import TrackParticle_v1
 
+import ast
+from func_adl import ObjectStream, func_adl_callable
+from func_adl_servicex_xaodr25.xAOD.trackparticle_v1 import TrackParticle_v1
+from typing import Tuple, TypeVar
+
+T = TypeVar("T")
+
+
 sample_name = "TriggerTrackTrainingDataSample"
 
 
@@ -44,6 +52,81 @@ def download_raw_data(dataset: str, run_config: RunConfig):
         The raw data downloaded from ServiceX formatted as a list of the files.
 
     """
+
+    def _add_label_tool(s: ObjectStream[T]) -> ObjectStream[T]:
+        "Add code block for a label tool initialization"
+        return s.MetaData(
+            {
+                "metadata_type": "inject_code",
+                "name": "trigger_label_tool_hlt",
+                "header_includes": [
+                    "InDetTrackSystematicsTools/IInDetTrackTruthFilterTool.h",
+                    "InDetTrackSystematicsTools/IInDetTrackTruthOriginTool.h",
+                    "AsgTools/AnaToolHandle.h",
+                    "AthContainers/ConstAccessor.h",
+                ],
+                "private_members": [
+                    "asg::AnaToolHandle<InDet::IInDetTrackTruthOriginTool> m_trackOriginTool;",
+                ],
+                "instance_initialization": [
+                    'm_trackOriginTool("InDet::InDetTrackTruthOriginTool/InDetTrackTruthOriginTool")',
+                ],
+                "initialize_lines": [
+                    "ANA_CHECK (m_trackOriginTool.initialize());",
+                ],
+                "link_libraries": [
+                    "InDetTrackSystematicsToolsLib",
+                    "PATInterfaces",
+                    "xAODTracking",
+                    "AthContainers",
+                ],
+            }
+        )
+
+
+    def _get_track_origin_callable(
+        s: ObjectStream[T], a: ast.Call
+    ) -> Tuple[ObjectStream[T], ast.Call]:
+        new_s = s.MetaData(
+            {
+                "metadata_type": "add_cpp_function",
+                "name": "get_track_origin",
+                "code": [
+                    "int origin = -100;\n",
+                    "if (m_trackOriginTool->getTruth(track) != nullptr) {\n",
+                    "  origin = m_trackOriginTool->getTrackOrigin(track);\n",
+                    "} else {\n",
+                    "  const static SG::ConstAccessor<int> acc_ftagTruthOrigin(\"ftagTruthOriginLabel\");\n",
+                    "  if (acc_ftagTruthOrigin.isAvailable(*track)) {\n",
+                    "    int exclusive_origin = acc_ftagTruthOrigin(*track);\n",
+                    "    switch (exclusive_origin) {\n",
+                    "      case 0: origin = (0x1 << 1); break;   // Pileup\n",
+                    "      case 1: origin = (0x1 << 0); break;   // Fake\n",
+                    "      case 2: origin = 0; break;            // Primary\n",
+                    "      case 3: origin = (0x1 << 11); break;  // FromB\n",
+                    "      case 4: origin = (0x1 << 11) | (0x1 << 12); break; // FromBC\n",
+                    "      case 5: origin = (0x1 << 12); break;  // FromC\n",
+                    "      case 6: origin = (0x1 << 6); break;   // FromTau\n",
+                    "      case 7: origin = (0x1 << 3) | (0x1 << 5) | (0x1 << 7) | (0x1 << 8) | (0x1 << 9) | (0x1 << 10); break; // OtherSecondary\n",
+                    "      default: origin = -400 - exclusive_origin; break; // unexpected exclusive_origin value; recoverable\n",
+                    "    }\n",
+                    "  } else {\n",
+                    "    origin = -500;  // getTruth is null AND ftagTruthOriginLabel decoration unavailable\n",
+                    "  }\n",
+                    "}\n",
+                ],
+                "include_files": [],
+                "arguments": ["track"],
+                "result_name": "origin",
+                "return_type": "int",
+            }
+        )
+        return _add_label_tool(new_s), a
+
+
+    @func_adl_callable(_get_track_origin_callable)
+    def get_track_origin(trk: TrackParticle_v1) -> int: ...
+
     query = FuncADLQueryPHYS()
     query_preselection = (query
         .Select(
@@ -72,6 +155,8 @@ def download_raw_data(dataset: str, run_config: RunConfig):
             'phi0': [t.phi0() for t in e.tracks],
             'theta': [t.theta() for t in e.tracks],
             'qOverP': [t.qOverP() for t in e.tracks],
+
+            "origin": [get_track_origin(t) for t in e.tracks],
         }
     )
 
@@ -113,9 +198,7 @@ def fetch_training_data(dataset: str, run_config: RunConfig):
 
 def transform_to_training(chunk):
     flat = {field: ak.flatten(chunk[field]) for field in chunk.fields}
-    flat["gev_pileup"] = ak.where(flat["pt"] >= 2.0, 0, 1)
-    flat["z0_pileup"] = ak.where(np.abs(flat["z0"] * np.sin(flat["theta"])) > 50.0, 1, 0)
-    flat["gev_z0_pileup"] = ak.where((flat["gev_pileup"] == 1) | (flat["z0_pileup"] == 1), 1, 0)
+    flat["pileup"] = ak.where((flat['origin'] & 2) != 0, 1, 0)
     return ak.Array(flat)
 
 
