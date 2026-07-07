@@ -1,11 +1,26 @@
-# CalRatio Emulation - Data Processing
+# Data Processing
 
-This branch is setup to allow for the processing of an RDO to an AOD that can be used with the emulation.
+This folder contains all of the tools and configurations for the data processing that is required by trigger development. There are two independent pieces:
 
-## Setup
+```
+data_processing/
+├── AOD/               # Condor workflows: RDO → RDO_TRIG → AOD with the CalRatio triggers
+└── track_training/    # pip-installable CLI: AOD/DAOD → .parquet track training data
+```
 
-A config needs to be setup in order to run the jobs. That is because a token and output file location is sent to the condor job through this file. Just run the setup script to get this file created. Then you need to run config.sh on every login.
+## AOD
 
-## Running Data Workflows
+Everything required to go from an RDO to an AOD with the correct CalRatio triggers inside of it. The processing runs as HTCondor jobs in two steps:
 
-These workflows use condor in order to run. CD to the correct folder and run `condor_submit` in order to run the workflow. You need to run the Sim before the AOD step.
+1. **Sim** — runs the trigger simulation (`RDOtoRDOTrigger`) using a custom build of Athena (https://gitlab.cern.ch/rjanusia/athena), producing an `RDO_TRIG` file and trigger monitoring histograms.
+2. **AOD** — reconstructs the `RDO_TRIG` into an AOD (`RAWtoALL`) with the full trigger EDM.
+
+Each step runs once per Athena branch, where each branch contains a different set of trigger changes being studied. These are the configurations that were used to generate the dataset `user.rjanusia:CalRatio_Emulation_AOD_v2`.
+
+See [AOD/README.md](AOD/README.md) for the full file-by-file breakdown, setup instructions (`setup.sh` / `config.sh`), and how to submit the Condor jobs.
+
+## Track Training
+
+A pip-installable Python package providing a `fetch` command-line tool. Given a Rucio dataset identifier for an AOD/DAOD, it uses [ServiceX](https://servicex.readthedocs.io/) to skim the Inner Detector track information (pt, eta, phi, d0, z0, etc.), adds pileup-labeling columns, and writes the flattened per-track data to compressed `.parquet` files ready for training the trigger track-cut model.
+
+See [track_training/README.md](track_training/README.md) for installation, usage, and all command-line options.
