@@ -9,12 +9,11 @@ from sklearn.model_selection import train_test_split
 logger = logging.getLogger(__name__)
 
 # Training parameters, fixed to match the original cut_training notebook.
-FEATURES = ["pt", "phi", "eta", "d0", "qOverP"]
-LABEL = "z0_pileup"
+FEATURES = ["pt", "phi", "eta", "d0", "qOverP", "z0", "theta"]
+LABEL = "pileup"
 SAMPLE_SIZE = 2_000_000
 TEST_SIZE = 0.2
 RANDOM_STATE = 42
-BALANCE = True
 METRIC = "auc"
 NUM_BOOST_ROUND = 500
 EARLY_STOPPING_ROUNDS = 20
@@ -31,7 +30,7 @@ PARAMS = {
 }
 
 
-def load_and_balance(input_path: Path) -> pd.DataFrame:
+def load_data(input_path: Path) -> pd.DataFrame:
     columns = FEATURES + [LABEL]
     logger.info("Reading %s (columns=%s)", input_path, columns)
     df = pd.read_parquet(input_path, columns=columns)
@@ -39,27 +38,7 @@ def load_and_balance(input_path: Path) -> pd.DataFrame:
     if SAMPLE_SIZE is not None and SAMPLE_SIZE < len(df):
         df = df.sample(SAMPLE_SIZE, random_state=RANDOM_STATE)
 
-    logger.info("Class counts before balancing:\n%s", df[LABEL].value_counts())
-
-    if BALANCE:
-        counts = df[LABEL].value_counts()
-        n_minority = counts.min()
-        minority_label = counts.idxmin()
-        majority_label = counts.idxmax()
-
-        df = (
-            pd.concat(
-                [
-                    df[df[LABEL] == minority_label],
-                    df[df[LABEL] == majority_label].sample(
-                        n_minority, random_state=RANDOM_STATE
-                    ),
-                ]
-            )
-            .sample(frac=1, random_state=RANDOM_STATE)
-            .reset_index(drop=True)
-        )
-        logger.info("Class counts after balancing:\n%s", df[LABEL].value_counts())
+    logger.info("Class counts:\n%s", df[LABEL].value_counts())
 
     return df
 
@@ -67,7 +46,7 @@ def load_and_balance(input_path: Path) -> pd.DataFrame:
 def train(
     input_path: Path, output_model: Path, plot_dir: Optional[Path] = None
 ) -> xgb.Booster:
-    df = load_and_balance(input_path)
+    df = load_data(input_path)
 
     X = df[FEATURES]
     y = df[LABEL]
@@ -79,10 +58,15 @@ def train(
     dtrain = xgb.DMatrix(X_train, label=y_train)
     dval = xgb.DMatrix(X_val, label=y_val)
 
+    counts = y_train.value_counts()
+    scale_pos_weight = counts.loc[0] / counts.loc[1]
+    logger.info("scale_pos_weight=%.3f (n_neg=%d, n_pos=%d)", scale_pos_weight, counts.loc[0], counts.loc[1])
+    params = {**PARAMS, "scale_pos_weight": scale_pos_weight}
+
     evals_result: dict = {}
 
     model = xgb.train(
-        PARAMS,
+        params,
         dtrain,
         num_boost_round=NUM_BOOST_ROUND,
         evals=[(dtrain, "train"), (dval, "val")],
