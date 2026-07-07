@@ -24,9 +24,19 @@ To run the emulation setup a .venv using the requirements.txt. You will also nee
 
 ---
 
-## Data Processing
+## Sub Folders and Tools
 
-Sometimes you might need to recreate the AOD file that the emulation uses. The main reason for this is that a chain that you need to emulate on is not current setup in the AOD. To do this checkout the `data_processing` branch of the repo and follow the instructions in the README.md file located in that branch. 
+### Data Processing
+
+Sometimes you might need to recreate the AOD file that the emulation uses. The main reason for this is that a chain that you need to emulate on is not current setup in the AOD. To do this navigate to the `data_processing` directory and follow the instructions in the README.md file located in that branch. 
+
+---
+
+## Current Branches
+
+### track_cut_improvements
+
+After completing some studies the best way for us to move forward is by reducing the number of pileup tracks that get used to veto jets. This branch is dedicated to the studies and tools for the development of this cuts improvements.
 
 ---
 
