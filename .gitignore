@@ -7,3 +7,4 @@ config.sh
 website/public/
 servicex.yaml
 downloads/
+data_processing/track_training/track_training.egg-info
