@@ -1,6 +1,11 @@
 # CalRatio Emulation - Data Processing
 
-This folder processes an RDO file into an AOD that can be used with the CalRatio emulation. The processing happens in two steps, both submitted as HTCondor jobs:
+This folder produces an AOD that can be used with the CalRatio emulation. There are two entry points, depending on what input you have:
+
+- **From an RDO** — the two-step `Sim` → `AOD` workflow below.
+- **From a HITS file** — the single-step `HITS` workflow (see [HITS](#hits--one-step-hits--aod) below), which does the overlay, trigger sim, and reconstruction in one job.
+
+The RDO workflow happens in two steps, both submitted as HTCondor jobs:
 
 1. **Sim** (`RDOtoRDOTrigger`) — runs the trigger simulation on an input RDO using a custom build of Athena, producing an `RDO_TRIG` file plus trigger monitoring histograms.
 2. **AOD** (`RAWtoALL`) — reconstructs the `RDO_TRIG` output from the Sim step into an AOD with the full trigger EDM (`AODFULL`).
@@ -19,10 +24,14 @@ Each step is run once per Athena branch (see [Branches](#branches) below), so a 
 │   ├── TriggerSimulation.sub    # Condor submit file for the trigger simulation step
 │   ├── start.sh                 # Job script: builds custom Athena and runs RDOtoRDOTrigger
 │   └── runargs.RDOtoRDOTrigger.py  # Athena run arguments for the simulation step
-└── AOD/
-    ├── RAWtoALL.sub             # Condor submit file for the AOD reconstruction step
-    ├── start.sh                 # Job script: runs RAWtoALL on the Sim output
-    └── runargs.RAWtoALL.py      # Athena run arguments for the reconstruction step
+├── AOD/
+│   ├── RAWtoALL.sub             # Condor submit file for the AOD reconstruction step
+│   ├── start.sh                 # Job script: runs RAWtoALL on the Sim output
+│   └── runargs.RAWtoALL.py      # Athena run arguments for the reconstruction step
+└── HITS/
+    ├── HITStoAOD.sub            # Condor submit file for the one-step HITS -> AOD workflow
+    └── start.sh                 # Job script: builds custom Athena and runs Reco_tf.py
+                                 #   (overlay + trigger sim + reconstruction)
 ```
 
 ### Top-level scripts
@@ -71,6 +80,29 @@ Each step is run once per Athena branch (see [Branches](#branches) below), so a 
   3. Copies the output AOD to `$DATA_DIR/<branch>/AOD/AOD_Trig_<branch>.pool.root.1`.
 
 - **`runargs.RAWtoALL.py`** — Athena run arguments for the `RAWtoALL` transform. Uses the same trigger chain list, menu, and conditions as the Sim step, and sets `Trigger.AODEDMSet='AODFULL'` so the full trigger EDM is written to the AOD. The input file is taken from the `--filesInput` command-line argument rather than being hardcoded.
+
+### `HITS/` — One-step HITS → AOD
+
+An alternative entry point when you start from a **HITS** file instead of an RDO. It runs the overlay, trigger simulation, and reconstruction in a single `Reco_tf.py` call (`--steering doOverlay doRDO_TRIG doTRIGtoALL`), so it does the equivalent of the Sim + AOD steps at once and writes an AOD directly. Like the Sim step, it builds the custom Athena for each branch so the branch's trigger changes are applied.
+
+- **`HITStoAOD.sub`** — Condor submit file, same structure and resource requests (64 GB, 12 CPUs) as the other steps, queuing one job per branch. Logs go to `Logs/<branch>/HITS.<branch>.*`.
+
+- **`start.sh`** — The job executable. For a given branch it:
+  1. Sets up the ATLAS environment, clones the custom Athena fork, checks out the branch, and builds only `TriggerMenuMT` and `TrigHLTJetHypo` against `Athena,24.0.132` (identical to the Sim step's build).
+  2. Runs `Reco_tf.py` with the local build's Python path prepended, taking a HITS file (`inputHITSFile`) and a pileup background RDO (`inputRDO_BKGFile`) as input, and steering `doOverlay` → `doRDO_TRIG` → `doTRIGtoALL`.
+  3. Selects the CalRatio trigger chains via `--preExec` (`Trigger.selectChains` + `triggerMenuSetup='Dev_pp_run3_v1'`, plus `Trigger.AODEDMSet='AODFULL'` for the reco step) — the same chain list used by the Sim and AOD steps.
+  4. Copies the outputs to `$DATA_DIR/<branch>/HITS/`:
+     - `AOD_Trig_<branch>.pool.root.1` — the final AOD for the emulation.
+     - `expert-monitoring-<branch>.root` — trigger monitoring histograms.
+
+  The input file paths and event count are variables at the top of the script (`INPUT_HITS`, `INPUT_RDO_BKG`, `MAX_EVENTS`). `MAX_EVENTS` defaults to `-1` (all events); set it to a small number for a quick test. The trigger chain list is kept inline and must be kept in sync with the `runargs.*.py` files if it changes.
+
+  To submit (after the [one-time setup](#1-one-time-setup) and `source config.sh`):
+
+  ```bash
+  cd HITS
+  condor_submit HITStoAOD.sub
+  ```
 
 ## Branches
 
@@ -138,7 +170,10 @@ $DATA_DIR/<branch>/
 │   ├── tmp.RDO_TRIG_<branch>              # RDO with trigger decisions
 │   └── expert-monitoring-<branch>.root    # Trigger monitoring histograms
 ├── AOD/
-│   └── AOD_Trig_<branch>.pool.root.1      # Final AOD for the emulation
+│   └── AOD_Trig_<branch>.pool.root.1      # Final AOD for the emulation (RDO workflow)
+├── HITS/                                  # (only when using the HITS workflow)
+│   ├── AOD_Trig_<branch>.pool.root.1      # Final AOD for the emulation (HITS workflow)
+│   └── expert-monitoring-<branch>.root    # Trigger monitoring histograms
 └── Logs/                                  # (after move_logs.sh)
 ```
 
