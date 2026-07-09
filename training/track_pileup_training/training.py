@@ -9,7 +9,7 @@ from sklearn.model_selection import train_test_split
 logger = logging.getLogger(__name__)
 
 # Training parameters, fixed to match the original cut_training notebook.
-FEATURES = ["pt", "phi", "eta", "d0", "qOverP", "z0", "theta"]
+FEATURES = ["pt", "phi", "eta", "d0", "qOverP", "delta_z0", "theta"]
 LABEL = "pileup"
 SAMPLE_SIZE = 2_000_000
 TEST_SIZE = 0.2
