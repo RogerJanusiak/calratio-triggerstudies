@@ -13,10 +13,10 @@ from func_adl_servicex_xaodr25 import FuncADLQueryPHYS
 from func_adl_servicex_xaodr25 import FADLStream
 from func_adl_servicex_xaodr25.xAOD.eventinfo_v1 import EventInfo_v1
 from func_adl_servicex_xaodr25.xAOD.trackparticle_v1 import TrackParticle_v1
+from func_adl_servicex_xaodr25.xAOD.vertex_v1 import Vertex_v1
 
 import ast
 from func_adl import ObjectStream, func_adl_callable
-from func_adl_servicex_xaodr25.xAOD.trackparticle_v1 import TrackParticle_v1
 from typing import Tuple, TypeVar
 
 T = TypeVar("T")
@@ -37,6 +37,7 @@ class RunConfig:
 class TopLevelEvent:
     event_info: EventInfo_v1
     tracks: FADLStream[TrackParticle_v1]
+    primary_vertices: FADLStream[Vertex_v1]
 
 
 def download_raw_data(dataset: str, run_config: RunConfig):
@@ -135,6 +136,9 @@ def download_raw_data(dataset: str, run_config: RunConfig):
                 tracks = (
                     e.TrackParticles('InDetTrackParticles', calibrate=False)
                 ),
+                primary_vertices = (
+                    e.Vertices('PrimaryVertices')
+                ),
             )
         )
     )
@@ -143,19 +147,16 @@ def download_raw_data(dataset: str, run_config: RunConfig):
         lambda e: {
             'mcEventWeight': [e.event_info.mcEventWeight(0) for t in e.tracks],
             
+            'pv_z': [e.primary_vertices.Where(lambda v: v.vertexType() == 1).First().z() for t in e.tracks],
+
             'pt': [t.pt() / 1000.0 for t in e.tracks],
             'eta': [t.eta() for t in e.tracks],
             'phi': [t.phi() for t in e.tracks],
-            'm': [t.m() / 1000.0 for t in e.tracks],
-            'e': [t.e() / 1000.0 for t in e.tracks],
-            'rapidity': [t.rapidity() for t in e.tracks],
-            'charge': [t.charge() for t in e.tracks],
             'd0': [t.d0() for t in e.tracks],
             'z0': [t.z0() for t in e.tracks],
-            'phi0': [t.phi0() for t in e.tracks],
             'theta': [t.theta() for t in e.tracks],
             'qOverP': [t.qOverP() for t in e.tracks],
-
+            'track_vz': [t.vz() for t in e.tracks],
             "origin": [get_track_origin(t) for t in e.tracks],
         }
     )
@@ -197,7 +198,11 @@ def fetch_training_data(dataset: str, run_config: RunConfig):
 
 
 def transform_to_training(chunk):
-    flat = {field: ak.flatten(chunk[field]) for field in chunk.fields}
+    chunk["delta_z0"] = chunk["z0"] + chunk["track_vz"] - chunk["pv_z"]
+    chunk["pv_distance"] = np.abs(chunk["delta_z0"] * np.sin(chunk["theta"]))
+
+    track_fields = [f for f in chunk.fields if f not in ("pv_z", "track_vz")]
+    flat = {field: ak.flatten(chunk[field]) for field in track_fields}
     flat["pileup"] = ak.where((flat['origin'] & 2) != 0, 1, 0)
     return ak.Array(flat)
 
