@@ -1,0 +1,21 @@
+Universe = vanilla
+HITS_DIR = /data/rjanusia/CalRatio/SourceData/mc23_13p6TeV
+RDO_DIR  = /data/rjanusia/CalRatio/SourceData/mc23_13p6TeV.900149.PG_single_nu_Pt50.merge.RDO.e8514_e8528_s4153_d1879_d1880
+BRANCHES = base_changes base_monitoring pileup_monitoring
+
+# Passed to start.sh as: branch inputHITS inputRDO tag
+arguments = $(branch) $(hits) $(rdo) $(tag)
+
+Output = $ENV(CALRATIO_DIR)/Logs/$(branch)/HITS.$(branch).$(tag).$(Cluster).$(Process).out
+Error  = $ENV(CALRATIO_DIR)/Logs/$(branch)/HITS.$(branch).$(tag).$(Cluster).$(Process).err
+Log    = $ENV(CALRATIO_DIR)/Logs/$(branch)/HITS.$(branch).log
+
+Executable = start.sh
+
+request_memory = 64GB
+request_cpus = 12
+
+getenv = GITLAB_TOKEN,DATA_DIR,CALRATIO_DIR
+
+
+queue branch,hits,rdo,tag from ./make_jobs.sh $(HITS_DIR) $(RDO_DIR) $(BRANCHES) |
