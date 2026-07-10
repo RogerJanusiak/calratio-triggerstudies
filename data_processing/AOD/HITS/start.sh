@@ -1,12 +1,20 @@
 #!/bin/bash
+# Arguments are supplied per job by HITStoAOD.sub (see make_jobs.sh):
+#   $1 = branch, $2 = input HITS file, $3 = input RDO_BKG file, $4 = tag
 branch="$1"
+INPUT_HITS="$2"
+INPUT_RDO_BKG="$3"
+tag="$4"
+
+if [ -z "$branch" ] || [ -z "$INPUT_HITS" ] || [ -z "$INPUT_RDO_BKG" ] || [ -z "$tag" ]; then
+  echo "start.sh: expected 'branch inputHITS inputRDO tag' arguments, got: $*" >&2
+  exit 1
+fi
 
 # ---------------------------------------------------------------------------
-# Inputs / knobs — edit these to change the sample or number of events.
+# Knobs — edit these to change the number of events.
 # ---------------------------------------------------------------------------
-INPUT_HITS="/data/rjanusia/CalRatio/SourceData/mc23_13p6TeV/HITS.34124976._005066.pool.root.1"
-INPUT_RDO_BKG="/data/rjanusia/CalRatio/SourceData/mc23_13p6TeV.900149.PG_single_nu_Pt50.merge.RDO.e8514_e8528_s4153_d1879_d1880/RDO.33837536._002940.pool.root.1"
-MAX_EVENTS="10"          # -1 = all events; set to e.g. 10 for a quick test
+MAX_EVENTS="-1"          # -1 = all events; set to e.g. 10 for a quick test
 
 CONDTAG='OFLCOND-MC23-SDR-RUN3-11-02'
 GEOTAG='ATLAS-R3S-2021-03-02-00'
@@ -112,5 +120,5 @@ Reco_tf.py \
 # ---------------------------------------------------------------------------
 # Copy outputs to the data directory.
 # ---------------------------------------------------------------------------
-cp myAOD.pool.root "${output_dir}/AOD_Trig_${branch}.pool.root.1"
-[ -f expert-monitoring.root ] && cp expert-monitoring.root "${output_dir}/expert-monitoring-${branch}.root"
+cp myAOD.pool.root "${output_dir}/AOD_Trig_${branch}_${tag}.pool.root.1"
+[ -f expert-monitoring.root ] && cp expert-monitoring.root "${output_dir}/expert-monitoring-${branch}_${tag}.root"
