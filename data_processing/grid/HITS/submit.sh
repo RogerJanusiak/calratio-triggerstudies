@@ -49,6 +49,20 @@ MAX_EVENTS="${MAX_EVENTS:--1}"     # -1 = all events in the job's input file(s)
 NCORE="${NCORE:-8}"                # request a multicore slot; runs AthenaMT
 NFILES="${NFILES:-1}"              # only process the first NFILES of the inDS
                                    # (1 = single-file test; set NFILES=0 for all)
+PAIRS_PER_JOB="${PAIRS_PER_JOB:-1}"  # HITS files per job, matched 1:1 to the SAME
+                                     # number of RDO_BKG files. Overlay processes
+                                     # min(signal,bkg) events, so these MUST be equal
+                                     # or the HITS->RDO event-count check fails
+                                     # (TRF_EXEC_VALIDATION_EVENTCOUNT). Each file is
+                                     # ~10000 events / ~2.8 h, so keep this modest.
+# Pair each HITS file with its own RDO_BKG file (1 HITS : 1 distinct RDO),
+# drawing from the full RDO dataset rather than recycling a small subset.
+# RDO_MATCH restricts the BKG stream to a filename regex (4th --secondaryDSs
+# field); leave it empty to use every file. NOTE: the full dataset previously
+# tripped JEDI's 6 TB transfer throttle (see task 51435546) — if that recurs,
+# set RDO_MATCH='.*\._(0000[0-9][0-9]|000100)\..*' to fall back to reusing a
+# ~100-file subset (also re-add --reusableSecondary BKG to the prun call).
+RDO_MATCH="${RDO_MATCH:-}"
 STAMP="$(date +%Y%m%d_%H%M%S)"     # shared across both builds so they group
 
 # Same trigger tags/conditions as the Condor job (HITS/start.sh).
@@ -201,18 +215,37 @@ submit_one() {
       nfiles_arg="--nFiles ${NFILES}"
     fi
 
+    # Restrict the BKG stream to the RDO_MATCH subset (4th field of
+    # --secondaryDSs is a filename-matching regex). Built conditionally so
+    # RDO_MATCH="" falls back to the plain 3-field form.
+    local bkg_spec="BKG:${PAIRS_PER_JOB}:${RDO_BKG_DS#*:}"
+    if [ -n "${RDO_MATCH}" ]; then
+      bkg_spec="${bkg_spec}:${RDO_MATCH}"
+    fi
+
     echo ""
     echo "=== ${label} ==============================================="
     echo "  build : ${bdir}"
     echo "  inDS  : ${HITS_DS}"
     echo "  BKG   : ${RDO_BKG_DS}"
+    echo "  match : ${RDO_MATCH:-<all files>}"
     echo "  outDS : ${outDS}"
     echo "==========================================================="
 
+    # One task, one output dataset (--outDS): every job writes its own
+    # myAOD.pool.root and JEDI collects them all as files inside that single
+    # dataset. JEDI fans the task out into parallel jobs, each processing
+    # PAIRS_PER_JOB HITS files matched 1:1 to PAIRS_PER_JOB RDO_BKG files:
+    #   --nFilesPerJob N        -> N HITS files  (N*10000 signal events) per job
+    #   --secondaryDSs BKG:N:.. -> N RDO_BKG files (N*10000 bkg events) per job
+    # Both counts come from PAIRS_PER_JOB so they can never drift apart.
+    # Secondaries are NOT reusable, so each job consumes a distinct RDO_BKG
+    # file — one HITS file paired with one RDO file, across the full inDS.
     prun \
       --useAthenaPackages \
       --inDS "${HITS_DS}" \
-      --secondaryDSs "BKG:1:${RDO_BKG_DS#*:}" \
+      --secondaryDSs "${bkg_spec}" \
+      --nFilesPerJob "${PAIRS_PER_JOB}" \
       --outDS "${outDS}" \
       --outputs "myAOD.pool.root" \
       --nCore "${NCORE}" \
