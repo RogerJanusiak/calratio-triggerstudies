@@ -12,6 +12,56 @@ trigger = 'HLT_j30_momemfrac024_calratio_notrack_L1jJ160'
 jet_container = 'HLT_AntiKt4EMTopoJets_subjesIS'
 
 
+def get_sample_names(sample_modifier: str) -> tuple[str, str]:
+    """Get the names of the signal and background samples.
+
+    Parameters
+    ----------
+    sample_modifier : str
+        A string to prepend to the sample names. This is useful for distinguishing
+        between different studies.
+
+    Returns
+    -------
+    tuple[str, str]
+        The names of the signal and background samples.
+    """
+    signal_name = f"{sample_modifier}SignalSample"
+    background_name = f"{sample_modifier}BackgroundSample"
+
+    return signal_name, background_name
+
+
+def get_spec(query, sample_modifier: str) -> dict:
+    """Build the ServiceX spec for the LLP/jet/track query.
+
+    Parameters
+    ----------
+    query : ObjectStream[dict]
+        The query to run. This should be the output of ``get_full_query`` or
+        ``get_event_pass_query``.
+    """
+
+    from servicex import dataset
+
+    signal_name, background_name = get_sample_names(sample_modifier)
+
+    return {
+    "Sample": [
+        {
+            "Name": background_name,
+            "Dataset": dataset.Rucio("user.rjanusia:user.rjanusia.calratio.test_build.HITStoAOD.20260724_125924_myAOD.pool.root"),
+            "Query": query,
+        },
+        {
+            "Name": signal_name,
+            "Dataset": dataset.Rucio("user.rjanusia:CalRatio_Emulation_AOD_v3"),
+            "Query": query,
+        }
+    ],
+}
+
+
 def get_full_query(trigger=trigger) -> ObjectStream[dict]:
     """Build the full LLP/jet/track query.
 
@@ -20,8 +70,9 @@ def get_full_query(trigger=trigger) -> ObjectStream[dict]:
     Parameters
     ----------
     trigger : str
-        Trigger whose per-jet decision is written to ``jet_passed``. A jet
-        "passes" when it matches (dR < 0.01) an HLT jet that fired ``trigger``.
+        Trigger used to select jets. A jet "passes" when it matches
+        (dR < 0.01) an HLT jet that fired ``trigger``. Only passing jets are
+        kept, and only events with at least one such jet.
     """
 
     query = FuncADLQueryPHYS()
@@ -38,12 +89,14 @@ def get_full_query(trigger=trigger) -> ObjectStream[dict]:
                 ),
                 jets = (
                     e.Jets(jet_container, calibrate=False)
+                    .Where(lambda j: tdt_jet_passed(trigger, j, jet_container))
                 ),
                 primary_vertices = (
                     e.Vertices('PrimaryVertices')
                 ),
             )
         )
+        .Where(lambda e: e.jets.Count() > 0)
     )
 
     return query_preselection.Select(
@@ -75,7 +128,6 @@ def get_full_query(trigger=trigger) -> ObjectStream[dict]:
             'jet_eta': [j.eta() for j in e.jets],
             'jet_phi': [j.phi() for j in e.jets],
             'jet_emf': [j.getAttribute[cpp_float]('EMFrac') for j in e.jets],
-            'jet_passed': [tdt_jet_passed(trigger, j, jet_container) for j in e.jets],
 
             trigger: 1,
         }
