@@ -3,29 +3,23 @@ import numpy as np
 import pandas as pd
 import vector
 import xgboost as xgb
+import os
 
 from servicex import deliver
 from servicex_analysis_utils import to_awk
 
-import sys
-import os
-
-sys.path.append(os.path.abspath("../"))
-
-import study_query
-
-sys.path.append(os.path.abspath("../../../"))
-
-from utils import *
+import calratioemulation.queries as queries
+from calratioemulation.utils import *
 
 trigger = 'HLT_j30_momemfrac024_calratio_notrack_L1jJ160'
-sample_modifier = 'MLTrackCut'
+sample_modifier = 'E_MLTrack'
+ml_model_path = os.path.abspath("../training/current_models/track_pileup_xgb.json")
 
 
 def get_data(background_files_n: int = None):
     results = deliver(
-        study_query.get_spec(
-            query=study_query.get_full_query(trigger),
+        queries.get_spec(
+            query=queries.get_full_query(trigger),
             sample_modifier=sample_modifier,
             background_files_number=background_files_n,
         )
@@ -34,14 +28,11 @@ def get_data(background_files_n: int = None):
     return to_awk(results)
 
 
-ml_model_path = os.path.abspath("../training/current_models/track_pileup_xgb.json")
-
-
-def apply_emulation(data, ml_score_cut=0.5, min_delta_r=0.2, model_path=ml_model_path):
+def apply_emulation(data, ml_score_cut=0.5, model_path=ml_model_path):
     ml_model = xgb.Booster()
     ml_model.load_model(model_path)
 
-    signal_sample_name, background_sample_name = study_query.get_sample_names(sample_modifier)
+    signal_sample_name, background_sample_name = queries.get_sample_names(sample_modifier)
 
     emulated = {}
     for sample_name in (signal_sample_name, background_sample_name):
@@ -91,7 +82,7 @@ def apply_emulation(data, ml_score_cut=0.5, min_delta_r=0.2, model_path=ml_model
         sample["track_delta_z0"] = track_data["track_delta_z0"]
         sample["track_ml_score"] = track_data["ml_score"]
         sample["jet_min_dR"] = min_dR_per_jet
-        sample["passed"] = ak.any(min_dR_per_jet >= min_delta_r, axis=1)
+        sample["passed"] = ak.any(min_dR_per_jet >= 0.2, axis=1)
 
         emulated[sample_name] = sample
 

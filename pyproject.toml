@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "calratioemulation"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "awkward",
+    "black",
+    "func_adl",
+    "func_adl_local",
+    "func_adl_servicex_xaodr25",
+    "func_adl_xAOD",
+    "ipykernel",
+    "ipywidgets",
+    "Jinja2",
+    "matplotlib",
+    "nbformat",
+    "numpy",
+    "pandas",
+    "pyyaml",
+    "servicex",
+    "servicex-local",
+    "servicex_analysis_utils",
+    "uproot",
+    "vector",
+    "xgboost",
+]
+
+# The repository root *is* the `calratioemulation` package, so map the package
+# name onto "." instead of relying on flat-layout auto-discovery (which would
+# expose `emulations`, `studies`, ... as separate top-level packages).
+[tool.setuptools]
+packages = ["calratioemulation", "calratioemulation.emulations"]
+
+[tool.setuptools.package-dir]
+calratioemulation = "."
