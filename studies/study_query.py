@@ -7,8 +7,6 @@ sys.path.append(os.path.abspath("../../"))
 
 from utils import *
 
-
-trigger = 'HLT_j30_momemfrac024_calratio_notrack_L1jJ160'
 jet_container = 'HLT_AntiKt4EMTopoJets_subjesIS'
 
 
@@ -32,7 +30,7 @@ def get_sample_names(sample_modifier: str) -> tuple[str, str]:
     return signal_name, background_name
 
 
-def get_spec(query, sample_modifier: str) -> dict:
+def get_spec(query, sample_modifier: str, background_files_number: int = None) -> dict:
     """Build the ServiceX spec for the LLP/jet/track query.
 
     Parameters
@@ -40,6 +38,8 @@ def get_spec(query, sample_modifier: str) -> dict:
     query : ObjectStream[dict]
         The query to run. This should be the output of ``get_full_query`` or
         ``get_event_pass_query``.
+    background_files_number : int
+        The number of background files to include in the query.
     """
 
     from servicex import dataset
@@ -50,7 +50,7 @@ def get_spec(query, sample_modifier: str) -> dict:
     "Sample": [
         {
             "Name": background_name,
-            "Dataset": dataset.Rucio("user.rjanusia:user.rjanusia.calratio.test_build.HITStoAOD.20260724_125924_myAOD.pool.root"),
+            "Dataset": dataset.Rucio("user.rjanusia:user.rjanusia.calratio.test_build.HITStoAOD.20260724_125924_myAOD.pool.root", num_files=background_files_number),
             "Query": query,
         },
         {
@@ -62,10 +62,13 @@ def get_spec(query, sample_modifier: str) -> dict:
 }
 
 
-def get_full_query(trigger=trigger) -> ObjectStream[dict]:
+def get_full_query(trigger) -> ObjectStream[dict]:
     """Build the full LLP/jet/track query.
 
-    This gets all of the information needed for the emulation and tests.
+    This query will return all events that have at least 1 jet that passed the trigger specified. 
+    This means that the total number of events returned cannot be used as a denominator for any calculations.
+    You will need to use get_event_pass_query function to get this number. This is done in order to keep
+    result sizes low for quick loading into awkward.
 
     Parameters
     ----------
@@ -137,27 +140,37 @@ def get_full_query(trigger=trigger) -> ObjectStream[dict]:
 def get_event_pass_query(trigger, jet_container='HLT_AntiKt4EMTopoJets_subjesIS') -> ObjectStream[dict]:
     """Build the event pass LLP/jet/track query.
 
-    This query will return jet pt for only the jets that have passed the trigger that is being passed into the function. 
-    This reduces the total file size from the full query by an order of magnitude, but is only useful for significance.
+    The query returned by this function will return all of the events that have passed `HLT_j0_L1jJ160`. 
+    It will only return the jets that have passed the trigger specified. 
 
     Parameters
     ----------
     trigger : str
         Trigger whose per-jet decision is written to ``jet_passed``. A jet
         "passes" when it matches (dR < 0.01) an HLT jet that fired ``trigger``.
+    jet_container : str
+        Name of the jet container to use for the query. This is used to select
+        the jets that are checked for passing the trigger. The default is
+        ``HLT_AntiKt4EMTopoJets_subjesIS``.
     """
 
     query = FuncADLQueryPHYS()
-    query_preselection = (query
+    query_preselection = (
+        query
         .Select(
             lambda e: TopLevelEvent(
-                event_info = e.EventInfo("EventInfo"),
-                jets = (
+                event_info=e.EventInfo("EventInfo"),
+                l1_jets=(
+                    e.Jets(jet_container, calibrate=False)
+                    .Where(lambda j: tdt_jet_passed('HLT_j0_L1jJ160', j, jet_container))
+                ),
+                jets=(
                     e.Jets(jet_container, calibrate=False)
                     .Where(lambda j: tdt_jet_passed(trigger, j, jet_container))
                 ),
             )
         )
+        .Where(lambda e: e.l1_jets.Count() > 0)
     )
 
     return query_preselection.Select(
