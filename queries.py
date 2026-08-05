@@ -1,11 +1,6 @@
 from func_adl_servicex_xaodr25 import cpp_float, FuncADLQueryPHYS
 
-import sys
-import os
-
-sys.path.append(os.path.abspath("../../"))
-
-from utils import *
+from calratioemulation.utils import *
 
 jet_container = 'HLT_AntiKt4EMTopoJets_subjesIS'
 

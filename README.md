@@ -20,7 +20,7 @@ Running the emulation requires a specific AOD file, which is stored on rucio. Al
 
 ### Running Emulation
 
-To run the emulation setup a .venv using the requirements.txt. You will also need to setup to use ServiceX. To learn how to use this you can use this [documentation](https://tryservicex.org/guide/setup.html)
+To run the emulation setup a .venv and install this package into it with `pip install -e .` (run from the repository root — this pulls in all dependencies and makes the `calratioemulation` package importable from the notebooks). You will also need to setup to use ServiceX. To learn how to use this you can use this [documentation](https://tryservicex.org/guide/setup.html)
 
 ---
 
