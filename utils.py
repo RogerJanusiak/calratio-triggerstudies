@@ -75,6 +75,7 @@ class TopLevelEvent:
     tracks: FADLStream[TrackParticle_v1]
     id_tracks: FADLStream[TrackParticle_v1]
     truth_pileup: FADLStream[TruthParticle_v1]
+    l1_jets: FADLStream[Jet_v1]
     jets: FADLStream[Jet_v1]
     primary_vertices: FADLStream[Vertex_v1]
 

@@ -1,0 +1,3 @@
+The parquet was made using this command:
+
+fetch mc23_13p6TeV:mc23_13p6TeV.601589.PhPy8EG_A14_ttbar_hdamp258p75_nonallhadron.deriv.DAOD_FTAG1.e8549_s4369_r16083_p7085 -f 1 -n 3000000
