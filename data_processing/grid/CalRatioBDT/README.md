@@ -114,5 +114,5 @@ DRY_RUN=1 ./submit_train.sh         # sanity-check the prun commands first
 
 Both scripts accept `KIND_FILTER=signal` / `KIND_FILTER=background` to
 submit only one half, and `BRANCH=<athena branch>` to pick a different
-compiled build (defaults to `base_monitoring`, same default build
-`../HITS/submit.sh` uses).
+compiled build (defaults to `trigger_options`, built in `Athena/trigger_options/`;
+`base_monitoring` and `pileup_monitoring` use `Athena/base_build` / `Athena/pileup_build`).

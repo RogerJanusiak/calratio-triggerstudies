@@ -26,7 +26,7 @@ NICKNAME="${NICKNAME:-$(whoami)}"
 NCORE="${NCORE:-8}"
 PAIRS_PER_JOB="${PAIRS_PER_JOB:-1}"   # HITS files per job, matched 1:1 to RDO_BKG files
 RDO_MATCH="${RDO_MATCH:-}"
-BRANCH="${BRANCH:-base_monitoring}"   # Athena build/branch to run (see ../HITS/submit.sh header)
+BRANCH="${BRANCH:-trigger_options}"   # Athena branch (built in ${ATHENA_DIR}/<branch>; see case in submit_sample)
 KIND_FILTER="${KIND_FILTER:-}"        # "signal", "background", or empty for both
 STAMP="$(date +%Y%m%d_%H%M%S)"
 
@@ -110,6 +110,7 @@ submit_sample() {
 
   local bdir
   case "${BRANCH}" in
+    trigger_options)   bdir="${ATHENA_DIR}/trigger_options" ;;
     base_monitoring)   bdir="${ATHENA_DIR}/base_build" ;;
     pileup_monitoring) bdir="${ATHENA_DIR}/pileup_build" ;;
     *) echo "submit_common.sh: unknown BRANCH '${BRANCH}' — add it to submit_sample()'s case" >&2; return 1 ;;
@@ -190,6 +191,7 @@ run_all_samples() {
 
   local bdir setup
   case "${BRANCH}" in
+    trigger_options)   bdir="${ATHENA_DIR}/trigger_options" ;;
     base_monitoring)   bdir="${ATHENA_DIR}/base_build" ;;
     pileup_monitoring) bdir="${ATHENA_DIR}/pileup_build" ;;
     *) echo "submit_common.sh: unknown BRANCH '${BRANCH}'" >&2; exit 1 ;;
