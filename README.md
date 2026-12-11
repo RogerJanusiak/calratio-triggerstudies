@@ -21,3 +21,15 @@ The reference monitoring AOD is available on Rucio as `user.rjanusia:AOD_Trig_ba
 ## Track isolation studies
 
 The `track_iso` branch contains the earlier track-veto, pileup-significance, and track-training studies together with their contemporary emulation notebook and utilities.
+
+## GitHub Actions and study websites
+
+CI checks Python syntax on branch pushes and pull requests. When a study branch contains
+`website/build.py`, CI also builds the site with Python 3.11. A push to that branch
+publishes `website/public/` under its branch slug, for example `track_iso` becomes
+`track-iso/`. Choose branch names with distinct slugs. Pull requests only validate the
+build, and the default branch has no website.
+
+To enable publishing, add a write-enabled repository deploy key and save its private
+key as the Actions secret `PAGES_DEPLOY_KEY`. After the first site build creates the
+`gh-pages` branch, select **Settings → Pages → Deploy from a branch → gh-pages → / (root)**.
