@@ -1,8 +1,7 @@
 #!/bin/bash
 # ---------------------------------------------------------------------------
 # submit_common.sh — shared logic for the CalRatio BDT HITS->AOD grid
-# replication. Sourced by submit_train.sh and submit_results.sh, which only
-# differ in MAX_EVENTS and the "train"/"results" tag.
+# replication. Sourced by submit_results.sh.
 #
 # This is the same pattern as ../HITS/submit.sh (prun, --useAthenaPackages,
 # one submission per custom Athena build, HITS paired with a secondary
@@ -16,8 +15,8 @@
 #
 # Naming scheme (so Rucio datasets are easy to filter by attempt):
 #   outDS = user.<nickname>.crbdt.<VERSION>.<MODE>.<label>.<STAMP>/
-#   e.g.    user.rjanusia.crbdt.01.train.JZ4.20260914_101500/
-# Bump VERSION for a new attempt; MODE is fixed per script (train/results).
+#   e.g.    user.rjanusia.crbdt.01.results.JZ4.20260914_101500/
+# Bump VERSION for a new attempt.
 # ---------------------------------------------------------------------------
 set -eo pipefail
 

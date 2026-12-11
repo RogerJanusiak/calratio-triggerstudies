@@ -24,6 +24,14 @@ To run the emulation setup a .venv and install this package into it with `pip in
 
 ---
 
+## ML track emulation
+
+Supply the externally trained XGBoost model with
+`mltrack_emulation.apply_emulation(data, model_path="/path/to/model.json")`.
+For the background study notebook, set `CALRATIO_TRACK_MODEL` to the model
+file path before starting Jupyter. The model must accept the track features
+`pt`, `phi`, `eta`, `d0`, `qOverP`, `delta_z0`, and `theta` in that order.
+
 ## Sub Folders and Tools
 
 ### Data Processing

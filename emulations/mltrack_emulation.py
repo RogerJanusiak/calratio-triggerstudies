@@ -13,7 +13,6 @@ from calratioemulation.utils import *
 
 trigger = 'HLT_j30_momemfrac024_calratio_notrack_L1jJ160'
 sample_modifier = 'E_MLTrack'
-ml_model_path = os.path.abspath("../training/current_models/track_pileup_xgb.json")
 
 
 def get_data(background_files_n: int = None):
@@ -28,7 +27,12 @@ def get_data(background_files_n: int = None):
     return to_awk(results)
 
 
-def apply_emulation(data, ml_score_cut=0.5, model_path=ml_model_path):
+def apply_emulation(data, ml_score_cut=0.5, model_path=None):
+    """Apply the track veto using an external XGBoost model."""
+    if model_path is None:
+        model_path = os.environ.get("CALRATIO_TRACK_MODEL")
+    if not model_path:
+        raise ValueError("Pass model_path or set CALRATIO_TRACK_MODEL to an XGBoost model file.")
     ml_model = xgb.Booster()
     ml_model.load_model(model_path)
 

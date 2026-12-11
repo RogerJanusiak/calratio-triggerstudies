@@ -1,10 +1,8 @@
 # CalRatio BDT AOD Replication
 
 Regenerates AODs (HLT jets + FS tracks, same as the pileup-study workflow in
-`../HITS/`) from the HITS files behind every signal + background DAOD the
-`calratiobdt` training currently uses (`../../../../calratiobdt/core/samples.yaml`),
-so the BDT can be retrained/evaluated on our own custom-trigger reconstruction
-instead of the official derivation.
+`../HITS/`) from the HITS files behind the signal and background DAODs listed in
+`samples.py` to evaluate the BDT on custom-trigger reconstruction.
 
 This submits ordinary grid tasks under your own Rucio scope via `prun` — the
 same mechanism `../HITS/submit.sh` already uses for the pileup study. It is
@@ -21,9 +19,8 @@ own grid storage quota (see "Storage" below).
 - `resolve_datasets.py` — walks each sample's DAOD through AMI to find its
   parent HITS dataset, writing `resolved_datasets.json`.
 - `submit_common.sh` — shared submission logic (grid proxy, trigger chain
-  list, per-sample `prun` call). Sourced by the two scripts below, not run
+  list, per-sample `prun` call). Sourced by `submit_results.sh`, not run
   directly.
-- `submit_train.sh` — 20,000 events/sample, tag `train`.
 - `submit_results.sh` — 100,000 events/sample, tag `results`.
 
 ## Naming scheme
@@ -31,12 +28,12 @@ own grid storage quota (see "Storage" below).
 Every output dataset is:
 
 ```
-user.<nickname>.crbdt.<VERSION>.<train|results>.<label>.<STAMP>/
+user.<nickname>.crbdt.<VERSION>.results.<label>.<STAMP>/
 ```
 
-e.g. `user.rjanusia.crbdt.01.train.JZ4.20260914_101500/`, with the output
-file inside named `AOD.crbdt.<VERSION>.<train|results>.<label>.pool.root`.
-`VERSION` defaults to `01` (bump via `VERSION=02 ./submit_train.sh ...` for a
+e.g. `user.rjanusia.crbdt.01.results.JZ4.20260914_101500/`, with the output
+file inside named `AOD.crbdt.<VERSION>.results.<label>.pool.root`.
+`VERSION` defaults to `01` (bump via `VERSION=02 ./submit_results.sh ...` for a
 new attempt) — that's the token to filter Rucio datasets by attempt:
 
 ```
@@ -64,7 +61,7 @@ either — **do not submit until both are resolved**:
    (same pattern as `../HITS/submit.sh`, which uses a `PG_single_nu_Pt50`
    placeholder — deliberately *not* reused here, since that's a
    near-zero-physics placeholder pileup unsuitable for anything meant to
-   match the real BDT training distribution). You need an official mc23a
+   match the mc23a pileup distribution). You need an official mc23a
    (`s4159`) low-mu minbias RDO consistent with `CONDTAG=OFLCOND-MC23-SDR-RUN3-11-02`.
    Find one (AMI web UI, or `rucio list-dids` against a known minbias DSID
    filtered to `s4159`) and export it:
@@ -74,7 +71,7 @@ either — **do not submit until both are resolved**:
    Getting this wrong the way the campaign was gotten wrong before produces
    `EventInfoOverlay exeError 65` (see memory: grid-overlay-beamspot-mismatch)
    rather than silently-wrong physics, so a mismatched proxy tag should fail
-   loudly rather than pollute training data — but verify it's genuinely
+   loudly rather than produce invalid AODs — but verify it's genuinely
    mc23a before trusting a job that succeeds.
 
 ## Storage
@@ -83,8 +80,7 @@ either — **do not submit until both are resolved**:
 controls how many HITS (+ paired RDO_BKG) files go *into* each job — it does
 not auto-size itself to guarantee `MAX_EVENTS` output events. Signal/HITS
 files are ~10,000–20,000 events each based on samples.yaml's DAOD-level
-averages, so `PAIRS_PER_JOB=1` (the default) likely covers a 20,000-event
-train job (2 files if a single file falls short) and needs bumping for the
+averages, so `PAIRS_PER_JOB=1` (the default) may need increasing for the
 100,000-event results job. Background DAOD event counts in samples.yaml are
 **post-filter** (see `background_xsec.filter_efficiency`), so they're not a
 reliable estimate of raw HITS events/file — check the real number first:
@@ -107,12 +103,11 @@ rucio-admin account info <your account>   # or ask the AMI/Rucio MCP once x509 i
 export RDO_BKG_DS="..."             # see above, required
 cd data_processing/grid/CalRatioBDT
 python3 resolve_datasets.py         # once, produces resolved_datasets.json
-DRY_RUN=1 ./submit_train.sh         # sanity-check the prun commands first
-./submit_train.sh                   # 20,000 events/sample, tag=train
+DRY_RUN=1 ./submit_results.sh         # sanity-check the prun commands first
 ./submit_results.sh                 # 100,000 events/sample, tag=results
 ```
 
-Both scripts accept `KIND_FILTER=signal` / `KIND_FILTER=background` to
+The script accepts `KIND_FILTER=signal` / `KIND_FILTER=background` to
 submit only one half, and `BRANCH=<athena branch>` to pick a different
 compiled build (defaults to `trigger_options`, built in `Athena/trigger_options/`;
 `base_monitoring` and `pileup_monitoring` use `Athena/base_build` / `Athena/pileup_build`).
