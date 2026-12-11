@@ -7,4 +7,5 @@ config.sh
 website/public/
 servicex.yaml
 downloads/
-calratioemulation.egg-info
+*.egg-info/
+build/

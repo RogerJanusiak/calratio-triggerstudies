@@ -1,53 +1,23 @@
-# CalRatio HLT Emulation Project
+# CalRatio trigger studies
 
-An emulation of the CalRatio HLT trigger written in Python. This allows for rapid development and testing of trigger changes without needing to build parts of Athena.
+This repository contains Python emulations of the CalRatio HLT trigger and the notebooks that use them. The reference trigger is `HLT_j30_momemfracXXX_calratio_L1jJ160`.
 
-**Current Trigger:** `HLT_j30_momemfracXXX_calratio_L1jJ160`
+## Run the background study
 
----
+From the repository root, create a Python 3.10+ virtual environment and install the study code.
 
-## Emulation
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+```
 
-**File:** `emulation.ipynb`
+Configure [ServiceX access](https://tryservicex.org/guide/setup.html), then open [the background study](studies/background_study.ipynb) in Jupyter using this environment as the kernel. The import name is `calratioemulation` to keep existing notebooks compatible.
 
-This is the "production" version of the trigger — it matches the current trigger behavior exactly. Use this as a starting point when developing changes. For experimenation work to improve the emulation/trigger please create a new branch!
+The [base emulation](emulations/base_emulation.py) implements the reference trigger. For the [ML track emulation](emulations/mltrack_emulation.py), set `CALRATIO_TRACK_MODEL` to the externally trained XGBoost model file before running the notebook. The model expects `pt`, `phi`, `eta`, `d0`, `qOverP`, `delta_z0`, and `theta` in that order.
 
-### Emulation Dataset
+The reference monitoring AOD is available on Rucio as `user.rjanusia:AOD_Trig_base_monitoring`. Grid and HTCondor production workflows live in the companion repository `calratio-triggerflows`.
 
-Running the emulation requires a specific AOD file, which is stored on rucio. Alternatively, it can be generated using the `data_processing` condor workflows found in the corresponding branch.
+## Track isolation studies
 
-> **Current Rucio DS:** user.rjanusia:AOD_Trig_base_monitoring 
-
-### Running Emulation
-
-To run the emulation setup a .venv and install this package into it with `pip install -e .` (run from the repository root — this pulls in all dependencies and makes the `calratioemulation` package importable from the notebooks). You will also need to setup to use ServiceX. To learn how to use this you can use this [documentation](https://tryservicex.org/guide/setup.html)
-
----
-
-## ML track emulation
-
-Supply the externally trained XGBoost model with
-`mltrack_emulation.apply_emulation(data, model_path="/path/to/model.json")`.
-For the background study notebook, set `CALRATIO_TRACK_MODEL` to the model
-file path before starting Jupyter. The model must accept the track features
-`pt`, `phi`, `eta`, `d0`, `qOverP`, `delta_z0`, and `theta` in that order.
-
-## Sub Folders and Tools
-
-### Data Processing
-
-Sometimes you might need to recreate the AOD file that the emulation uses. The main reason for this is that a chain that you need to emulate on is not current setup in the AOD. To do this navigate to the `data_processing` directory and follow the instructions in the README.md file located in that branch. 
-
----
-
-## Current Branches
-
-### track_cut_improvements
-
-After completing some studies the best way for us to move forward is by reducing the number of pileup tracks that get used to veto jets. This branch is dedicated to the studies and tools for the development of this cuts improvements.
-
----
-
-## Contribution Guide
-
-To make improvements to the emulation code please create a branch and a MR when you are done. Version 1.0 is the first version of the emulation that matches the trigger at the top of the file. All changes from this may not match the current trigger being used.
+The `track_iso` branch contains the earlier track-veto, pileup-significance, and track-training studies together with their contemporary emulation notebook and utilities.
