@@ -154,6 +154,39 @@ def _tdt_jet_passed_processor(
 def tdt_jet_passed(trigger: str, offline_object: Jet_v1, container: str) -> bool: ...
 
 
+def _l1_tav_decision_processor(
+    stream: ObjectStream[T], call: ast.Call
+) -> Tuple[ObjectStream[T], ast.Call]:
+    stream = stream.MetaData({
+        "metadata_type": "inject_code",
+        "name": "l1_tav_decision_library",
+        "link_libraries": ["xAODTrigger"],
+    })
+    stream = stream.MetaData({
+        "metadata_type": "add_cpp_function",
+        "name": "l1_tav_decision",
+        "include_files": ["xAODTrigger/TrigDecision.h"],
+        "arguments": ["ctp_id", "expected_smk"],
+        "code": [
+            "const xAOD::TrigDecision* trigger_decision = nullptr;",
+            'ANA_CHECK(evtStore()->retrieve(trigger_decision, "xTrigDecision"));',
+            "const auto& words = trigger_decision->tav();",
+            "const auto word_index = static_cast<std::size_t>(ctp_id / 32);",
+            "const bool valid_bit = trigger_decision->smk() == expected_smk && ctp_id >= 0 && word_index < words.size();",
+            "const int decision = valid_bit ? static_cast<int>((words[word_index] >> (ctp_id % 32)) & 1u) : -1;",
+        ],
+        "result_name": "decision",
+        "return_type": "int",
+    })
+    return stream, call
+
+
+@func_adl_callable(_l1_tav_decision_processor)
+def l1_tav_decision(ctp_id: int, expected_smk: int) -> int:
+    """Return the recorded L1 accept bit, or -1 for an unexpected menu or missing bit."""
+    ...
+
+
 def _add_truth_containers(s: ObjectStream[T]) -> ObjectStream[T]:
     return s.MetaData(
         {

@@ -33,7 +33,7 @@ dependencies = [
 # name onto "." instead of relying on flat-layout auto-discovery (which would
 # expose `emulations`, `studies`, ... as separate top-level packages).
 [tool.setuptools]
-packages = ["calratioemulation", "calratioemulation.emulations"]
+packages = ["calratioemulation"]
 
 [tool.setuptools.package-dir]
 calratioemulation = "."

@@ -2,18 +2,19 @@ import awkward as ak
 import numpy as np
 import vector
 
-from servicex import deliver, dataset
-from servicex_analysis_utils import to_awk
-from func_adl_servicex_xaodr25 import cpp_float, FuncADLQueryPHYS
-
-import calratioemulation.queries as queries
-from calratioemulation.utils import *
+if __package__:
+    from . import queries
+else:
+    import queries
 
 trigger = 'HLT_j0_L1jJ160'
 sample_modifier = 'E_Base'
 
 
 def get_data(background_files_n: int = None):
+    from servicex import deliver
+    from servicex_analysis_utils import to_awk
+
     results = deliver(
         queries.get_spec(
             query=queries.get_full_query(trigger),
@@ -23,6 +24,33 @@ def get_data(background_files_n: int = None):
     )
 
     return to_awk(results)
+
+
+def calratio_jet_mask(
+    sample, jet_pt_cut=30, log_ratio_cut=1.2, track_pt_cut=2, min_delta_r=0.2,
+):
+    """Apply the baseline jet pT, calorimeter ratio, and track-veto cuts."""
+    jet_emf = sample["jet_emf"]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        log_ratio = np.log10(1.0 / jet_emf - 1.0)
+    calratio_passed = (jet_emf < 1) & (
+        (log_ratio >= log_ratio_cut) | np.isnan(log_ratio)
+    )
+
+    track_mask = sample["track_pt"] >= track_pt_cut
+    tracks = vector.zip({
+        "pt": sample["track_pt"][track_mask],
+        "eta": sample["track_eta"][track_mask],
+        "phi": sample["track_phi"][track_mask],
+    })
+    jets = vector.zip({
+        "pt": sample["jet_pt"],
+        "eta": sample["jet_eta"],
+        "phi": sample["jet_phi"],
+    })
+    pairs = ak.cartesian({"jet": jets, "track": tracks}, nested=True)
+    min_dr = ak.fill_none(ak.min(pairs["jet"].deltaR(pairs["track"]), axis=-1), np.inf)
+    return (sample["jet_pt"] >= jet_pt_cut) & calratio_passed & (min_dr >= min_delta_r)
 
 
 def apply_emulation(
@@ -57,9 +85,8 @@ def apply_emulation(
     Returns
     -------
     dict
-        The signal and background samples, each with the per-jet log ratio,
-        per-jet minimum dR to a surviving track, per-jet chain decision, and
-        the per-event ``passed`` flag added.
+        The signal and background samples with ``jet_passed`` and event-level
+        ``passed`` flags added.
     """
     signal_sample_name, background_sample_name = queries.get_sample_names(sample_modifier)
 
@@ -67,43 +94,9 @@ def apply_emulation(
     for sample_name in (signal_sample_name, background_sample_name):
         sample = data[sample_name]
 
-        jet_emf = sample["jet_emf"]
-        with np.errstate(divide="ignore", invalid="ignore"):
-            log_ratio = np.log10(1.0 / jet_emf - 1.0)
-
-        gev_passed = sample["jet_pt"] >= jet_pt_cut
-        calratio_passed = (jet_emf < 1) & (
-            (log_ratio >= log_ratio_cut) | np.isnan(log_ratio)
+        sample["jet_passed"] = calratio_jet_mask(
+            sample, jet_pt_cut, log_ratio_cut, track_pt_cut, min_delta_r,
         )
-
-        track_data = sample[[
-            "track_pt", "track_eta", "track_phi", "track_z0", "track_vz",
-            "track_theta", "track_d0", "track_qOverP", "track_pv_z",
-        ]]
-
-
-        cut_track_data = track_data[track_data["track_pt"] >= track_pt_cut]
-
-        tracks = vector.zip({
-            "pt": cut_track_data["track_pt"],
-            "eta": cut_track_data["track_eta"],
-            "phi": cut_track_data["track_phi"],
-        })
-        jets = vector.zip({
-            "pt": sample["jet_pt"],
-            "eta": sample["jet_eta"],
-            "phi": sample["jet_phi"],
-        })
-
-        pairs = ak.cartesian({"jet": jets, "track": tracks}, nested=True)
-        dR = pairs["jet"].deltaR(pairs["track"])
-        
-        min_dR_per_jet = ak.min(dR, axis=-1)
-        min_dR_per_jet = ak.fill_none(min_dR_per_jet, np.inf)
-
-        track_passed = min_dR_per_jet >= min_delta_r
-
-        sample["jet_passed"] = gev_passed & calratio_passed & track_passed
         sample["passed"] = ak.any(sample["jet_passed"], axis=1)
 
         emulated[sample_name] = sample
