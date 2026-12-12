@@ -14,9 +14,13 @@ python -m pip install -e .
 
 Configure [ServiceX access](https://tryservicex.org/guide/setup.html), then open [the background study](studies/background_study.ipynb) in Jupyter using this environment as the kernel. The import name is `calratioemulation` to keep existing notebooks compatible.
 
-The [base emulation](emulations/base_emulation.py) implements the reference trigger. For the [ML track emulation](emulations/mltrack_emulation.py), set `CALRATIO_TRACK_MODEL` to the externally trained XGBoost model file before running the notebook. The model expects `pt`, `phi`, `eta`, `d0`, `qOverP`, `delta_z0`, and `theta` in that order.
+Run 3 and Run 4 share the jet and track cuts in [base_emulation.py](base_emulation.py). [queries.py](queries.py) selects trigger-matched jets for Run 3 and reads the event-level L1 seed and uncalibrated jets for Run 4. For the [ML track emulation](emulations/mltrack_emulation.py), set `CALRATIO_TRACK_MODEL` to the externally trained XGBoost model file before running the notebook. The model expects `pt`, `phi`, `eta`, `d0`, `qOverP`, `delta_z0`, and `theta` in that order.
 
 The reference monitoring AOD is available on Rucio as `user.rjanusia:AOD_Trig_base_monitoring`. Grid and HTCondor production workflows live in the companion repository `calratio-triggerflows`.
+
+## Run 4 CalRatio efficiency
+
+Open [the Run 4 efficiency notebook](studies/run4_calratio_efficiency.ipynb) in a Jupyter kernel with ServiceX configured. It estimates CalRatio efficiency in the PU200 validation AOD for signal DSID `537850` using the recorded L1 seed, HLT jets, and full-scan FTF tracks. It plots the full selection efficiency and the efficiency conditional on L1.
 
 ## Track isolation studies
 

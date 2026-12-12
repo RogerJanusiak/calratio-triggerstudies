@@ -1,6 +1,11 @@
 from func_adl_servicex_xaodr25 import cpp_float, FuncADLQueryPHYS
 
-from calratioemulation.utils import *
+from func_adl import ObjectStream
+
+if __package__:
+    from .utils import TopLevelEvent, l1_tav_decision, tdt_jet_passed
+else:
+    from utils import TopLevelEvent, l1_tav_decision, tdt_jet_passed
 
 jet_container = 'HLT_AntiKt4EMTopoJets_subjesIS'
 
@@ -58,7 +63,7 @@ def get_spec(query, sample_modifier: str, background_files_number: int = None) -
 
 
 def get_full_query(trigger) -> ObjectStream[dict]:
-    """Build the full LLP/jet/track query.
+    """Build the Run 3 LLP/jet/track query.
 
     This query will return all events that have at least 1 jet that passed the trigger specified. 
     This means that the total number of events returned cannot be used as a denominator for any calculations.
@@ -176,4 +181,33 @@ def get_event_pass_query(trigger, jet_container='HLT_AntiKt4EMTopoJets_subjesIS'
             'jet_pt': [j.pt() / 1000 for j in e.jets],
             trigger: 1,
         }
+    )
+
+
+def get_run4_query(seed_ctp_id: int, seed_menu_smk: int) -> ObjectStream[dict]:
+    """Keep every Run 4 event for inclusive and post-L1 efficiency estimates."""
+    jet_key = "HLT_AntiKt4EMTopoJets_nojcalib"
+    track_key = "HLT_IDTrack_FS_FTF"
+
+    return (
+        FuncADLQueryPHYS()
+        .Select(
+            f'lambda event: {{"seed": l1_tav_decision({seed_ctp_id}, {seed_menu_smk}), '
+            f'"jets": event.Jets({jet_key!r}, calibrate=False), '
+            f'"tracks": event.TrackParticles({track_key!r}, calibrate=False), '
+            '"mu": event.EventInfo("EventInfo").averageInteractionsPerCrossing()}'
+        )
+        .Select(
+            lambda e: {
+                "seed": e.seed,
+                "mu": e.mu,
+                "jet_pt": [jet.pt() / 1000.0 for jet in e.jets],
+                "jet_eta": [jet.eta() for jet in e.jets],
+                "jet_phi": [jet.phi() for jet in e.jets],
+                "jet_emf": [jet.getAttribute[cpp_float]("EMFrac") for jet in e.jets],
+                "track_pt": [track.pt() / 1000.0 for track in e.tracks],
+                "track_eta": [track.eta() for track in e.tracks],
+                "track_phi": [track.phi() for track in e.tracks],
+            }
+        )
     )
