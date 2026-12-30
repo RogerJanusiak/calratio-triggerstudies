@@ -236,3 +236,49 @@ def _track_truth_barcode_processor(
 
 @func_adl_callable(_track_truth_barcode_processor)
 def track_truth_barcode(offline_object: TrackParticle_v1) -> int: ...
+
+
+def select_fiducial(data):
+    """Keep events with at least one truth LLP passing all four cuts."""
+    fiducial = (
+        (data.pt > 30) & (abs(data.eta) < 1.4)
+        & (data.lxy > 2000) & (data.lxy < 3800)
+    )
+    return data[ak.any(fiducial, axis=1)]
+
+
+def trigger_or(events):
+    """Propagate missing decisions even when another trigger passes."""
+    return (events.jJ160 == 1) | (events.eTAU40HT == 1) | (events.eTAU60HM == 1)
+
+
+def pileup_groups(events, bins):
+    """Yield populated bins in order, keeping event records in Awkward."""
+    order = ak.argsort(bins)
+    labels = bins[order]
+    sizes = ak.run_lengths(labels)
+    return ak.unflatten(events[order], sizes)
+
+
+def run4_counts(by_sample, columns):
+    """Summarize L1 and optional emulated HLT decisions by nearest five in mu."""
+    import pandas as pd
+
+    rows = []
+    for (pileup, sample), events in by_sample.items():
+        bins = 5 * np.rint(events.mu / 5)
+        if not ak.all(np.isfinite(bins)):
+            raise ValueError("Nonfinite pileup in Run 4 input")
+        for group in pileup_groups(ak.with_field(events, bins, "mu_bin"), bins):
+            row = {"Pileup": pileup, "Sample": sample, "mu_bin": group.mu_bin[0],
+                   "Events": len(group)}
+            for key in columns:
+                row[key] = ak.sum(group[key])
+                if "HLT" in group.fields:
+                    row["HLT_" + key] = ak.sum(group.HLT & (group[key] == 1))
+            rows.append(row)
+
+    counts = pd.DataFrame(rows)
+    pooled = counts.groupby(["Pileup", "mu_bin"], as_index=False).sum(numeric_only=True)
+    pooled["Sample"] = "Inclusive"
+    return pd.concat([counts, pooled], ignore_index=True)

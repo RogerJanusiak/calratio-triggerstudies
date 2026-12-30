@@ -17,6 +17,7 @@ dependencies = [
     "ipywidgets",
     "Jinja2",
     "matplotlib",
+    "mplhep>=1.0",
     "nbformat",
     "numpy",
     "pandas",

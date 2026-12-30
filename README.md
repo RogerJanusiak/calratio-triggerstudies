@@ -20,7 +20,7 @@ The reference monitoring AOD is available on Rucio as `user.rjanusia:AOD_Trig_ba
 
 ## Run 4 CalRatio efficiency
 
-Open [the Run 4 efficiency notebook](studies/run4_calratio_efficiency.ipynb) in a Jupyter kernel with ServiceX configured. It estimates CalRatio efficiency in the PU200 validation AOD for signal DSID `537850` using the recorded L1 seed, HLT jets, and full-scan FTF tracks. It plots the full selection efficiency and the efficiency conditional on L1.
+Open [the Run 4 efficiency notebook](studies/run4/run4_calratio_efficiency.ipynb) in a Jupyter kernel with ServiceX configured. It estimates CalRatio efficiency in the PU200 validation AOD for signal DSID `537850` using the recorded L1 seed, HLT jets, and full-scan FTF tracks. It plots the full selection efficiency and the efficiency conditional on L1.
 
 ## Track isolation studies
 
